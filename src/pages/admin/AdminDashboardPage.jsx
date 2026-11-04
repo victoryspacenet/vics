@@ -6,6 +6,7 @@ import { Modal } from '../../components/ui/Modal'
 import { useUIStore } from '../../store/uiStore'
 import { cn } from '../../lib/utils'
 import { countProfilesCreatedSince, countVotesCreatedSince, countWithdrawalsSince, fetchAdminMemberStats } from '../../lib/userAdminStorage'
+import { fetchAdminVisitorStats } from '../../lib/siteVisit'
 import {
   fetchPendingModerationAlerts,
   resolveModerationAlert,
@@ -39,6 +40,10 @@ const STATS_BASE = [
     badge: true,
     dynamicCount: true,
   },
+  { label: '일일 방문자', value: null, unit: '명', color: 'border-sky-200 bg-sky-50', statKey: 'dailyVisitors' },
+  { label: '월간 방문자', value: null, unit: '명', color: 'border-blue-200 bg-blue-50', statKey: 'monthlyVisitors' },
+  { label: '일일 페이지뷰', value: null, unit: '회', color: 'border-amber-200 bg-amber-50', statKey: 'dailyPageviews' },
+  { label: '월간 페이지뷰', value: null, unit: '회', color: 'border-orange-200 bg-orange-50', statKey: 'monthlyPageviews' },
 ]
 
 const MONITORING_PAGE_SIZE = 5
@@ -120,6 +125,7 @@ export function AdminDashboardPage() {
   const [votesToday, setVotesToday] = useState(null)
   const [totalMembers, setTotalMembers] = useState(null)
   const [withdrawnToday, setWithdrawnToday] = useState(null)
+  const [visitorStats, setVisitorStats] = useState(null)
 
   const loadMonitoring = useCallback(async () => {
     setMonitoringLoading(true)
@@ -175,10 +181,17 @@ export function AdminDashboardPage() {
       })
     }
 
+    const loadVisitorStats = () => {
+      void fetchAdminVisitorStats().then((stats) => {
+        if (!cancelled) setVisitorStats(stats)
+      })
+    }
+
     loadSignups()
     loadVotesToday()
     loadWithdrawnToday()
     loadMemberStats()
+    loadVisitorStats()
     const onUsers = () => {
       loadSignups()
       loadWithdrawnToday()
@@ -188,11 +201,13 @@ export function AdminDashboardPage() {
     window.addEventListener('vics:adminUsers:updated', onUsers)
     window.addEventListener('vics:tendency-vote-cast', onVote)
     const votePoll = setInterval(loadVotesToday, 60_000)
+    const visitorPoll = setInterval(loadVisitorStats, 60_000)
     return () => {
       cancelled = true
       window.removeEventListener('vics:adminUsers:updated', onUsers)
       window.removeEventListener('vics:tendency-vote-cast', onVote)
       clearInterval(votePoll)
+      clearInterval(visitorPoll)
     }
   }, [])
 
@@ -227,9 +242,12 @@ export function AdminDashboardPage() {
       if (s.statKey === 'withdrawnToday' && withdrawnToday != null) {
         return { ...s, value: String(withdrawnToday) }
       }
+      if (visitorStats && s.statKey && visitorStats[s.statKey] != null) {
+        return { ...s, value: String(visitorStats[s.statKey]) }
+      }
       return s
     })
-  }, [monitoringTotal, newSignupsToday, votesToday, totalMembers, withdrawnToday])
+  }, [monitoringTotal, newSignupsToday, votesToday, totalMembers, withdrawnToday, visitorStats])
 
   const closeModal = () => setConfirmModal(null)
 

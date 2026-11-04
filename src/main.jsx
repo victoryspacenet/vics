@@ -4,6 +4,7 @@ import './index.css'
 import App from './App.jsx'
 import { ErrorBoundary } from './components/ui/ErrorBoundary'
 import { registerPwaServiceWorker } from './pwaRegister'
+import { recordSiteVisit } from './lib/siteVisit'
 import { startCategoryConfigRemoteSync } from './lib/categoryAdminStorage'
 import { setupDevEmbeddedBrowserReload } from './lib/devEmbeddedBrowser'
 import {
@@ -25,6 +26,7 @@ if (typeof window !== 'undefined') {
 
 startCategoryConfigRemoteSync()
 registerPwaServiceWorker()
+recordSiteVisit()
 
 if (import.meta.env.DEV) {
   setupDevEmbeddedBrowserReload()
