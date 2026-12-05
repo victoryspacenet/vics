@@ -5,7 +5,7 @@ import { MainPagination } from '../../components/main/MainPagination'
 import { Modal } from '../../components/ui/Modal'
 import { useUIStore } from '../../store/uiStore'
 import { cn } from '../../lib/utils'
-import { countProfilesCreatedSince, countVotesCreatedSince, countWithdrawalsSince, fetchAdminMemberStats } from '../../lib/userAdminStorage'
+import { countMatchupsCreatedSince, countProfilesCreatedSince, countVotesCreatedSince, countWithdrawalsSince, fetchAdminMemberStats } from '../../lib/userAdminStorage'
 import { fetchAdminVisitorStats } from '../../lib/siteVisit'
 import {
   fetchPendingModerationAlerts,
@@ -32,6 +32,9 @@ const STATS_BASE = [
   },
   { label: '신규 가입', value: null, unit: '명', color: 'border-violet-200 bg-violet-50', statKey: 'newSignupsToday' },
   { label: '오늘의 투표', value: null, unit: '표', color: 'border-emerald-200 bg-emerald-50', statKey: 'votesToday' },
+  { label: '월간 투표', value: null, unit: '표', color: 'border-teal-200 bg-teal-50', statKey: 'votesMonth' },
+  { label: '오늘의 매치업', value: null, unit: '건', color: 'border-rose-200 bg-rose-50', statKey: 'matchupsToday' },
+  { label: '월간 매치업', value: null, unit: '건', color: 'border-indigo-200 bg-indigo-50', statKey: 'matchupsMonth' },
   {
     label: '긴급신고',
     value: null,
@@ -123,6 +126,9 @@ export function AdminDashboardPage() {
   const [actionLoading, setActionLoading] = useState(false)
   const [newSignupsToday, setNewSignupsToday] = useState(null)
   const [votesToday, setVotesToday] = useState(null)
+  const [votesMonth, setVotesMonth] = useState(null)
+  const [matchupsToday, setMatchupsToday] = useState(null)
+  const [matchupsMonth, setMatchupsMonth] = useState(null)
   const [totalMembers, setTotalMembers] = useState(null)
   const [withdrawnToday, setWithdrawnToday] = useState(null)
   const [visitorStats, setVisitorStats] = useState(null)
@@ -168,6 +174,21 @@ export function AdminDashboardPage() {
       })
     }
 
+    const loadActivityStats = () => {
+      const now = new Date()
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+      const month = new Date(now.getFullYear(), now.getMonth(), 1)
+      void countVotesCreatedSince(month.toISOString()).then((n) => {
+        if (!cancelled) setVotesMonth(n)
+      })
+      void countMatchupsCreatedSince(today.toISOString()).then((n) => {
+        if (!cancelled) setMatchupsToday(n)
+      })
+      void countMatchupsCreatedSince(month.toISOString()).then((n) => {
+        if (!cancelled) setMatchupsMonth(n)
+      })
+    }
+
     const loadWithdrawnToday = () => {
       void countWithdrawalsSince(start.toISOString()).then((n) => {
         if (!cancelled) setWithdrawnToday(n)
@@ -189,6 +210,7 @@ export function AdminDashboardPage() {
 
     loadSignups()
     loadVotesToday()
+    loadActivityStats()
     loadWithdrawnToday()
     loadMemberStats()
     loadVisitorStats()
@@ -197,15 +219,20 @@ export function AdminDashboardPage() {
       loadWithdrawnToday()
       loadMemberStats()
     }
-    const onVote = () => loadVotesToday()
+    const onVote = () => {
+      loadVotesToday()
+      loadActivityStats()
+    }
     window.addEventListener('vics:adminUsers:updated', onUsers)
     window.addEventListener('vics:tendency-vote-cast', onVote)
-    const votePoll = setInterval(loadVotesToday, 60_000)
+    window.addEventListener('vics:matchup:updated', onVote)
+    const votePoll = setInterval(onVote, 60_000)
     const visitorPoll = setInterval(loadVisitorStats, 60_000)
     return () => {
       cancelled = true
       window.removeEventListener('vics:adminUsers:updated', onUsers)
       window.removeEventListener('vics:tendency-vote-cast', onVote)
+      window.removeEventListener('vics:matchup:updated', onVote)
       clearInterval(votePoll)
       clearInterval(visitorPoll)
     }
@@ -236,6 +263,15 @@ export function AdminDashboardPage() {
       if (s.statKey === 'votesToday' && votesToday != null) {
         return { ...s, value: String(votesToday) }
       }
+      if (s.statKey === 'votesMonth' && votesMonth != null) {
+        return { ...s, value: String(votesMonth) }
+      }
+      if (s.statKey === 'matchupsToday' && matchupsToday != null) {
+        return { ...s, value: String(matchupsToday) }
+      }
+      if (s.statKey === 'matchupsMonth' && matchupsMonth != null) {
+        return { ...s, value: String(matchupsMonth) }
+      }
       if (s.statKey === 'totalMembers' && totalMembers != null) {
         return { ...s, value: String(totalMembers) }
       }
@@ -247,7 +283,7 @@ export function AdminDashboardPage() {
       }
       return s
     })
-  }, [monitoringTotal, newSignupsToday, votesToday, totalMembers, withdrawnToday, visitorStats])
+  }, [monitoringTotal, newSignupsToday, votesToday, votesMonth, matchupsToday, matchupsMonth, totalMembers, withdrawnToday, visitorStats])
 
   const closeModal = () => setConfirmModal(null)
 

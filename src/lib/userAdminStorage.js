@@ -763,7 +763,7 @@ export async function countProfilesCreatedSince(isoStart) {
   }
 }
 
-/** 오늘 00:00 이후 투표 수 (대시보드 등) */
+/** 기준 시각 이후 투표 수 (대시보드 등). 관전봇 표와 사람 표를 함께 센다. */
 export async function countVotesCreatedSince(isoStart) {
   try {
     const { count, error } = await supabase
@@ -774,6 +774,22 @@ export async function countVotesCreatedSince(isoStart) {
     return count ?? 0
   } catch (e) {
     console.warn('[userAdminStorage] countVotesCreatedSince', e)
+    return null
+  }
+}
+
+/** 기준 시각 이후 생성된 매치업 수. 데모 글은 제외하고, 관전봇 글은 포함한다. */
+export async function countMatchupsCreatedSince(isoStart) {
+  try {
+    const { count, error } = await supabase
+      .from('matchups')
+      .select('id', { count: 'exact', head: true })
+      .gte('created_at', isoStart)
+      .or('is_demo.eq.false,is_demo.is.null')
+    if (error) throw error
+    return count ?? 0
+  } catch (e) {
+    console.warn('[userAdminStorage] countMatchupsCreatedSince', e)
     return null
   }
 }
