@@ -159,7 +159,7 @@ export function FandomDashboardPage() {
   }, [cheerPage, cheerTotalPages])
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-rose-50/98 via-fuchsia-50/35 to-cyan-50/50 pb-12">
+    <div className="min-h-screen relative overflow-hidden bg-transparent pb-12">
       {/* 앰비언트 배경 */}
       <div className="pointer-events-none fixed inset-0 z-0">
         <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-gradient-radial from-fuchsia-300/20 to-transparent blur-3xl" />

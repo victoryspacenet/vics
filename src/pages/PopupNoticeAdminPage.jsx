@@ -261,7 +261,7 @@ export function PopupNoticeAdminPage() {
   const selectedTier = TIERS.find((t) => t.id === targetTierId) || TIERS[0]
 
   return (
-    <div className="min-h-screen bg-gray-50 w-full min-w-0">
+    <div className="min-h-screen w-full min-w-0">
       <div className="mx-auto w-full max-w-2xl">
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-gray-100 bg-white px-4 py-3">
           <p className="text-xs text-gray-500">[ 운영 도구 ] &gt; 팝업 공지 등록</p>

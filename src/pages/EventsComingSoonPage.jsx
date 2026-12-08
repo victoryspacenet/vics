@@ -8,7 +8,7 @@ import { cn } from '../lib/utils'
 
 const PAGE_BG =
 
-  'bg-gradient-to-br from-rose-50/98 via-fuchsia-50/35 to-cyan-50/50'
+  'bg-transparent'
 
 const SECTION_CARD =
 

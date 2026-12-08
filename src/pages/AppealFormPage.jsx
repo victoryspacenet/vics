@@ -32,7 +32,7 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024 // 5MB
 
 /** MZ 파스텔 — 문의·삭제 안내 페이지 계열 */
 const PAGE_BG =
-  'bg-gradient-to-br from-rose-50/98 via-fuchsia-50/35 to-cyan-50/50'
+  'bg-transparent'
 const SECTION_CARD =
   'rounded-2xl border border-pink-100/60 bg-white/92 shadow-[0_4px_28px_-10px_rgba(244,114,182,0.18)] backdrop-blur-[2px]'
 const HEADER_GLASS =

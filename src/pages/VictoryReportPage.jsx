@@ -541,7 +541,7 @@ export function VictoryReportPage() {
   }, [user, openLoginModal, vCardId, nickname, showToast])
 
   return (
-    <div className="relative min-h-screen overflow-hidden pb-12 bg-gradient-to-br from-sky-50/80 via-fuchsia-50/30 to-violet-50/50">
+    <div className="relative min-h-screen overflow-hidden pb-12 bg-transparent">
       {/* 앰비언트 배경 */}
       <div className="pointer-events-none fixed inset-0 z-0">
         <div className="absolute -top-28 -left-28 w-96 h-96 rounded-full bg-[radial-gradient(circle,_rgba(56,189,248,0.12)_0%,_transparent_70%)] blur-3xl" />

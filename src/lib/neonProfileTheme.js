@@ -27,7 +27,7 @@ export const NEON_PROFILE_THEMES = [
     subtitle: '기본 MZ 톤 (구매 후에도 선택 가능)',
     previewWrap: 'bg-gradient-to-br from-rose-100/95 via-fuchsia-100/50 to-cyan-100/60',
     pageWrap:
-      'bg-gradient-to-br from-rose-50/98 via-fuchsia-50/35 to-cyan-50/50',
+      'bg-transparent',
     headerCard: 'border-pink-100/50 shadow-[0_4px_28px_-10px_rgba(244,114,182,0.18)]',
     avatarRing: 'ring-4 ring-fuchsia-400/45 ring-offset-2 ring-offset-rose-50/80',
     pointsAccent: 'text-[#22282E]',

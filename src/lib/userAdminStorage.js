@@ -491,6 +491,71 @@ async function fetchAdminUserLastVisitedAt(userId) {
   }
 }
 
+/** 활동통계 매치업 생성은 이 시각(한국시간) 이후 업로드분부터 센다. */
+const ADMIN_MATCHUP_CREATE_SINCE = '2026-12-01T00:00:00+09:00'
+
+function adminMatchupCreateQuery() {
+  return supabase
+    .from('matchups')
+    .select('id', { count: 'exact', head: true })
+    .or('is_demo.eq.false,is_demo.is.null')
+}
+
+async function fetchAdminUserMatchupCreates(userId) {
+  try {
+    const [created, completed] = await Promise.all([
+      adminMatchupCreateQuery().eq('user_id', userId).gte('created_at', ADMIN_MATCHUP_CREATE_SINCE),
+      adminMatchupCreateQuery()
+        .eq('right_user_id', userId)
+        .not('right_type', 'is', null)
+        .gte('challenger_joined_at', ADMIN_MATCHUP_CREATE_SINCE),
+    ])
+    if (created.error) throw created.error
+    if (completed.error) throw completed.error
+    return {
+      newMatchupsCreated: created.count ?? 0,
+      finalMatchupsCreated: completed.count ?? 0,
+    }
+  } catch (e) {
+    console.warn('[userAdminStorage] matchup creates:', e?.message || e)
+    return { newMatchupsCreated: 0, finalMatchupsCreated: 0 }
+  }
+}
+
+/** 활동통계 댓글쓰기는 이 시각(한국시간) 이후 작성분부터 남긴다. */
+const ADMIN_COMMENT_ACTIVITY_SINCE = '2026-12-08T00:00:00+09:00'
+const ADMIN_COMMENT_ACTIVITY_LIMIT = 2
+const ADMIN_COMMENT_PREVIEW_CHARS = 15
+
+function previewAdminComment(raw) {
+  const text = String(raw ?? '').replace(/\s+/g, ' ').trim()
+  return Array.from(text).slice(0, ADMIN_COMMENT_PREVIEW_CHARS).join('')
+}
+
+async function fetchAdminUserRecentComments(userId) {
+  try {
+    const { data, error } = await supabase
+      .from('comments')
+      .select('id, content, created_at')
+      .eq('user_id', userId)
+      .gte('created_at', ADMIN_COMMENT_ACTIVITY_SINCE)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(ADMIN_COMMENT_ACTIVITY_LIMIT)
+    if (error) throw error
+    const recentCommentPreviews = (data || [])
+      .map((row) => ({
+        id: row.id,
+        text: previewAdminComment(row.content),
+      }))
+      .filter((row) => row.text)
+    return { recentCommentPreviews }
+  } catch (e) {
+    console.warn('[userAdminStorage] recent comments:', e?.message || e)
+    return { recentCommentPreviews: [] }
+  }
+}
+
 async function fetchAdminUserPrimaryActivity(userId, profileRow = null) {
   try {
     const { data, error } = await supabase.rpc('get_admin_user_primary_activity', {
@@ -855,18 +920,23 @@ export async function getUserDetail(id) {
     }
     if (row) {
       if (isExcludedVirtualAdminUser(row)) return null
-      const [lastVisitedAt, primaryActivity, voteTendency, primaryCategory] = await Promise.all([
-        fetchAdminUserLastVisitedAt(id),
-        fetchAdminUserPrimaryActivity(id, row),
-        fetchVoteTendencySummaryForUser(id),
-        fetchAdminUserPrimaryCategory(id),
-      ])
+      const [lastVisitedAt, primaryActivity, voteTendency, primaryCategory, recentComments, matchupCreates] =
+        await Promise.all([
+          fetchAdminUserLastVisitedAt(id),
+          fetchAdminUserPrimaryActivity(id, row),
+          fetchVoteTendencySummaryForUser(id),
+          fetchAdminUserPrimaryCategory(id),
+          fetchAdminUserRecentComments(id),
+          fetchAdminUserMatchupCreates(id),
+        ])
       const user = {
         ...mapProfileRowToAdminUser(row, overrides[id] || {}),
         ...(lastVisitedAt ? { lastVisitedAt } : {}),
         ...primaryActivity,
         ...voteTendency,
         ...primaryCategory,
+        ...recentComments,
+        ...matchupCreates,
       }
       const detail = MOCK_USER_DETAILS[user.id] || null
       return buildResult(user, detail)

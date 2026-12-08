@@ -8,7 +8,7 @@ import { getLevel, formatNumber, cn } from '../lib/utils'
 
 /** MZ 파스텔 — 프로필 편집 계열 */
 const PAGE_BG =
-  'bg-gradient-to-br from-rose-50/98 via-fuchsia-50/35 to-cyan-50/50'
+  'bg-transparent'
 const SECTION_CARD =
   'rounded-2xl border border-pink-100/50 bg-white/92 shadow-[0_4px_28px_-10px_rgba(244,114,182,0.18)] backdrop-blur-[2px]'
 const HEADER_GLASS =

@@ -203,7 +203,7 @@ export function NoticeEditPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-slate-100/80 via-white to-emerald-50/30 px-4">
+      <div className="flex min-h-screen items-center justify-center bg-transparent px-4">
         <Loader2 className="h-9 w-9 animate-spin text-emerald-600" aria-label="불러오는 중" />
       </div>
     )
@@ -211,7 +211,7 @@ export function NoticeEditPage() {
 
   if (notFound) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-slate-100/80 via-white to-emerald-50/30 px-4">
+      <div className="flex min-h-screen items-center justify-center bg-transparent px-4">
         <div className="w-full max-w-sm rounded-2xl border border-gray-200/90 bg-white p-8 text-center shadow-sm">
           <p className="mb-4 text-sm font-medium text-gray-600">수정할 수 없는 공지입니다.<br />관리자가 게시한 공지만 수정할 수 있어요.</p>
           <Link
@@ -228,7 +228,7 @@ export function NoticeEditPage() {
   if (!notice) return null
 
   return (
-    <div className="min-h-full w-full min-w-0 bg-gradient-to-b from-slate-100/80 via-white to-emerald-50/30 pb-16">
+    <div className="min-h-full w-full min-w-0 bg-transparent pb-16">
       <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
         {/* 히어로 헤더 */}
         <div className="relative mb-8 overflow-hidden rounded-2xl border-2 border-emerald-200/70 bg-gradient-to-br from-emerald-50/95 via-white to-violet-50/50 px-5 py-6 shadow-sm sm:px-7 sm:py-7">

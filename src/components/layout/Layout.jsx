@@ -40,14 +40,9 @@ export function Layout({ children }) {
   /** 회원가입(미로그인)만 메인 헤더·푸터·탭 없이 단순 셸 */
   const path = location.pathname
   const isStandaloneAuthShell = path === '/signup' && !user
-  const isMainPage = location.pathname === '/' || location.pathname.startsWith('/feed/')
-  const isMatchupsPage = location.pathname === '/matchups'
-  const isRankingPage = location.pathname === '/ranking'
-  const isRewardsPage = location.pathname === '/rewards' || location.pathname.startsWith('/rewards/')
-  const isFandomPage = location.pathname === '/fandom'
   if (isAdmin) {
     return (
-      <div className="min-h-screen min-w-0 overflow-x-clip bg-gray-100">
+      <div className="min-h-screen min-w-0 overflow-x-clip bg-transparent">
         <OfflineConnectivityBanner />
         {children}
         <Toast />
@@ -59,7 +54,7 @@ export function Layout({ children }) {
 
   if (isRestricted) {
     return (
-      <div className="min-h-screen min-w-0 overflow-x-clip bg-gradient-to-b from-gray-50 via-white to-slate-100/50">
+      <div className="min-h-screen min-w-0 overflow-x-clip bg-transparent">
         <OfflineConnectivityBanner />
         {children}
         <Toast />
@@ -70,7 +65,7 @@ export function Layout({ children }) {
 
   if (isStandaloneAuthShell) {
     return (
-      <div className="min-h-screen min-w-0 overflow-x-clip bg-gradient-to-b from-gray-50/90 via-white to-slate-100/40">
+      <div className="min-h-screen min-w-0 overflow-x-clip bg-transparent">
         <OfflineConnectivityBanner />
         <main
           className={cn(
@@ -93,19 +88,7 @@ export function Layout({ children }) {
         'min-h-screen min-w-0 overflow-x-clip',
         legendDiamondShell
           ? 'vics-shell-legend-diamond-root'
-          : cn(
-              isMainPage &&
-                'bg-gradient-to-br from-slate-200/40 via-slate-100/95 to-emerald-100/25',
-              !isMainPage &&
-                (isMatchupsPage || isRankingPage || isRewardsPage || isFandomPage) &&
-                'bg-gradient-to-br from-violet-100/95 via-fuchsia-50/80 to-teal-50/70',
-              !isMainPage &&
-                !isMatchupsPage &&
-                !isRankingPage &&
-                !isRewardsPage &&
-                !isFandomPage &&
-                'bg-gradient-to-b from-gray-50/90 via-white to-slate-100/40',
-            ),
+          : 'bg-transparent',
       )}
     >
       <OfflineConnectivityBanner />

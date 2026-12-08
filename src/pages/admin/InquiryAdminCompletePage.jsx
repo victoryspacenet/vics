@@ -75,7 +75,7 @@ export function InquiryAdminCompletePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <p className="text-gray-500 text-sm">불러오는 중…</p>
       </div>
     )
@@ -83,7 +83,7 @@ export function InquiryAdminCompletePage() {
 
   if (!inquiry) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <p className="text-gray-500 mb-4">발송 정보를 찾을 수 없어요.</p>
           <Link to="/admin/inquiry" className="text-emerald-600 font-bold hover:underline">
@@ -98,7 +98,7 @@ export function InquiryAdminCompletePage() {
   const elapsed = formatElapsed(inquiry.createdAt, inquiry.repliedAt)
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <div className="max-w-2xl mx-auto px-4 py-6">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2 text-sm text-gray-500">

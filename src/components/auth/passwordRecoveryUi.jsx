@@ -8,10 +8,6 @@ export function PasswordRecoveryShell({ children }) {
       {/* fixed 가 아니라 영역 안 absolute — 레이아웃 푸터 전체를 덮지 않음 */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
         <div
-          className="absolute inset-0 bg-[linear-gradient(165deg,#faf5ff_0%,#eff6ff_45%,#fff7ed_100%)]"
-          aria-hidden
-        />
-        <div
           className="absolute inset-0 bg-[radial-gradient(ellipse_95%_70%_at_50%_-15%,rgba(167,139,250,0.42),transparent_55%),radial-gradient(ellipse_70%_55%_at_100%_40%,rgba(244,114,182,0.28),transparent_50%),radial-gradient(ellipse_65%_50%_at_0%_85%,rgba(56,189,248,0.22),transparent_50%)]"
           aria-hidden
         />

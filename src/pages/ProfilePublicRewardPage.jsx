@@ -19,7 +19,7 @@ import {
   isProfilePublicUnlockActive,
 } from '../lib/profilePublicUnlock'
 
-const PAGE_BG = 'bg-gradient-to-br from-pink-50/90 via-fuchsia-50/35 to-violet-50/50'
+const PAGE_BG = 'bg-transparent'
 const HEADER_GLASS =
   'bg-gradient-to-b from-white/90 via-pink-50/40 to-fuchsia-50/20 backdrop-blur-md border-b border-pink-100/55'
 

@@ -126,87 +126,129 @@ function clap(ctx, dest, t0) {
   noiseBurst(ctx, dest, { t0, dur: 0.14, peak: 0.11, hp: 1400, lp: 6500 })
 }
 
-/** 메인 진입 — 킥·박수·튀는 훅 (~3.8초, 활기찬 로고 스팅) */
+/**
+ * 메인·마이페이지·랭킹·매치업 목록 진입.
+ * 경기 시작 임팩트 뒤에 134bpm C장조 훅이 이어지고, 약 5초에 걸쳐 들린다.
+ */
 function playMainWelcome(ctx) {
   const t0 = ctx.currentTime
-  const beat = 60 / 128
+  const beat = 60 / 134
+  const eighth = beat / 2
+  const melStart = 0.48
   const master = ctx.createGain()
   master.gain.setValueAtTime(0.0001, t0)
-  master.gain.exponentialRampToValueAtTime(0.4, t0 + 0.04)
-  master.gain.setValueAtTime(0.4, t0 + 3.05)
-  master.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.85)
+  master.gain.exponentialRampToValueAtTime(0.82, t0 + 0.02)
+  master.gain.setValueAtTime(0.82, t0 + 4.96)
+  master.gain.exponentialRampToValueAtTime(0.0001, t0 + 5.08)
   master.connect(ctx.destination)
 
-  noiseBurst(ctx, master, { t0, dur: 0.28, peak: 0.08, hp: 700, lp: 5200 })
+  noiseBurst(ctx, master, { t0, dur: 0.46, peak: 0.18, hp: 240, lp: 6800 })
+  noiseBurst(ctx, master, { t0: t0 + 0.03, dur: 0.14, peak: 0.16, hp: 1600, lp: 9800 })
+  tone(ctx, master, {
+    type: 'sine', freq: 210, endFreq: 42, t0, dur: 0.32, peak: 0.38, attack: 0.003, release: 0.22,
+  })
+  tone(ctx, master, {
+    type: 'sine', freq: 92, endFreq: 40, t0, dur: 0.38, peak: 0.3, attack: 0.003, release: 0.26,
+  })
+  clap(ctx, master, t0 + 0.015)
+  tone(ctx, master, {
+    type: 'sawtooth', freq: 196, endFreq: 988, t0, dur: 0.42, peak: 0.05, attack: 0.015, release: 0.1,
+  })
 
-  // 128bpm 킥 + 박수 (2마디)
-  for (const i of [0, 2, 4, 6]) kick(ctx, master, t0 + i * beat)
-  for (const i of [1, 3, 5, 7]) clap(ctx, master, t0 + i * beat)
-
-  // 짧은 베이스 바운스
-  const bass = [98, 98, 130.81, 98, 146.83, 130.81, 98, 87.31]
-  bass.forEach((freq, i) => {
+  ;[523.25, 659.25, 783.99].forEach((freq, i) => {
+    const at = t0 + 0.08 + i * 0.12
     tone(ctx, master, {
-      type: 'triangle',
-      freq,
-      t0: t0 + i * beat,
-      dur: beat * 0.78,
-      peak: 0.075,
-      attack: 0.01,
-      release: beat * 0.45,
+      type: 'sawtooth', freq, t0: at, dur: 0.16, peak: 0.05, attack: 0.005, release: 0.08,
+    })
+    tone(ctx, master, {
+      type: 'triangle', freq, t0: at, dur: 0.2, peak: 0.08, attack: 0.005, release: 0.1,
+    })
+    tone(ctx, master, {
+      type: 'sine', freq: freq * 2, t0: at, dur: 0.1, peak: 0.024, attack: 0.004, release: 0.07,
     })
   })
 
-  // 튀는 메이저 훅 — C5 E5 G5 C6 / E5 G5 C6 E6 + 마지막 팡
-  const hook = [
+  const melody = [
     523.25, 659.25, 783.99, 1046.5,
-    659.25, 783.99, 1046.5, 1318.51,
+    1318.51, 1046.5, 783.99, 659.25,
+    783.99, 880, 987.77, 1046.5,
+    1318.51, 1567.98, 1318.51, 1174.66,
   ]
-  hook.forEach((freq, i) => {
-    const at = t0 + i * (beat / 2)
+  melody.forEach((freq, i) => {
+    const at = t0 + melStart + i * eighth
     tone(ctx, master, {
       type: 'square',
       freq,
       t0: at,
-      dur: beat * 0.42,
-      peak: 0.036,
-      attack: 0.008,
-      release: beat * 0.28,
+      dur: eighth * 0.78,
+      peak: 0.046,
+      attack: 0.005,
+      release: eighth * 0.38,
+    })
+    tone(ctx, master, {
+      type: 'triangle',
+      freq,
+      t0: at,
+      dur: eighth * 0.92,
+      peak: 0.062,
+      attack: 0.006,
+      release: eighth * 0.42,
     })
     tone(ctx, master, {
       type: 'sine',
       freq: freq * 2,
       t0: at,
-      dur: beat * 0.32,
-      peak: 0.03,
-      attack: 0.006,
-      release: beat * 0.22,
+      dur: eighth * 0.45,
+      peak: 0.016,
+      attack: 0.004,
+      release: eighth * 0.28,
     })
   })
 
-  // 피날레 코드 히트 (C · E · G · C)
-  const finale = t0 + 8 * (beat / 2) + 0.04
-  for (const freq of [261.63, 329.63, 392, 523.25, 783.99]) {
+  const bass = [130.81, 130.81, 98, 98, 110, 110, 98, 87.31, 130.81]
+  bass.forEach((freq, i) => {
+    tone(ctx, master, {
+      type: 'triangle',
+      freq,
+      t0: t0 + melStart + i * beat,
+      dur: beat * 0.72,
+      peak: 0.12,
+      attack: 0.006,
+      release: beat * 0.38,
+    })
+  })
+
+  for (let i = 0; i < 8; i++) {
+    const at = t0 + melStart + i * beat
+    tone(ctx, master, {
+      type: 'sine', freq: 156, endFreq: 48, t0: at, dur: 0.15, peak: 0.22, attack: 0.003, release: 0.11,
+    })
+    if (i % 2 === 1) clap(ctx, master, at)
+  }
+
+  const finale = t0 + melStart + melody.length * eighth
+  noiseBurst(ctx, master, { t0: finale, dur: 0.28, peak: 0.12, hp: 700, lp: 6400 })
+  tone(ctx, master, {
+    type: 'sine', freq: 168, endFreq: 44, t0: finale, dur: 0.28, peak: 0.32, attack: 0.003, release: 0.2,
+  })
+  clap(ctx, master, finale)
+  clap(ctx, master, finale + 0.1)
+  for (const freq of [65.41, 130.81, 196, 261.63, 329.63, 392, 523.25, 659.25, 783.99]) {
     tone(ctx, master, {
       type: 'triangle',
       freq,
       t0: finale,
-      dur: 1.15,
-      peak: freq > 500 ? 0.05 : 0.07,
-      attack: 0.012,
-      release: 0.85,
+      dur: 1.08,
+      peak: freq < 180 ? 0.1 : freq < 450 ? 0.06 : 0.04,
+      attack: 0.008,
+      release: 0.12,
     })
   }
-  clap(ctx, master, finale)
-  kick(ctx, master, finale)
   tone(ctx, master, {
-    type: 'sine',
-    freq: 1567.98,
-    t0: finale + 0.08,
-    dur: 0.45,
-    peak: 0.04,
-    attack: 0.008,
-    release: 0.35,
+    type: 'sine', freq: 1567.98, t0: finale + 0.06, dur: 0.9, peak: 0.034, attack: 0.006, release: 0.28,
+  })
+  tone(ctx, master, {
+    type: 'sine', freq: 2093, t0: finale + 0.16, dur: 0.8, peak: 0.022, attack: 0.006, release: 0.24,
   })
 }
 
@@ -584,187 +626,6 @@ function playLandingEnter(ctx) {
     peak: 0.032,
     attack: 0.01,
     release: 0.38,
-  })
-}
-
-/** 랭킹 페이지 진입 — 스코어보드 틱 + 포디엄 상승 (~4.0초) */
-function playRankingEnter(ctx) {
-  const t0 = ctx.currentTime
-  const master = ctx.createGain()
-  master.gain.setValueAtTime(0.0001, t0)
-  master.gain.exponentialRampToValueAtTime(0.4, t0 + 0.05)
-  master.gain.setValueAtTime(0.4, t0 + 3.2)
-  master.gain.exponentialRampToValueAtTime(0.0001, t0 + 4.05)
-  master.connect(ctx.destination)
-
-  noiseBurst(ctx, master, { t0, dur: 0.28, peak: 0.07, hp: 600, lp: 3800 })
-  kick(ctx, master, t0)
-
-  // 순위가 올라가는 틱 (3 → 2 → 1)
-  const ticks = [0.16, 0.38, 0.6, 0.82, 1.04, 1.26]
-  ticks.forEach((at, i) => {
-    const freq = 620 + i * 95
-    tone(ctx, master, {
-      type: 'square',
-      freq,
-      t0: t0 + at,
-      dur: 0.07,
-      peak: 0.034,
-      attack: 0.004,
-      release: 0.05,
-    })
-    clap(ctx, master, t0 + at)
-  })
-
-  // 포디엄 스텝 — G → B → D → G
-  const podium = [
-    { at: 0.2, freq: 196 },
-    { at: 0.62, freq: 246.94 },
-    { at: 1.04, freq: 293.66 },
-    { at: 1.48, freq: 392 },
-  ]
-  for (const n of podium) {
-    tone(ctx, master, {
-      type: 'sawtooth',
-      freq: n.freq,
-      t0: t0 + n.at,
-      dur: 0.36,
-      peak: 0.028,
-      attack: 0.01,
-      release: 0.22,
-    })
-    tone(ctx, master, {
-      type: 'triangle',
-      freq: n.freq,
-      t0: t0 + n.at,
-      dur: 0.42,
-      peak: 0.062,
-      attack: 0.012,
-      release: 0.28,
-    })
-    kick(ctx, master, t0 + n.at)
-  }
-
-  // 1위 공개
-  const first = t0 + 2.15
-  noiseBurst(ctx, master, { t0: first, dur: 0.22, peak: 0.08, hp: 900, lp: 5400 })
-  kick(ctx, master, first)
-  clap(ctx, master, first)
-  clap(ctx, master, first + 0.1)
-  for (const freq of [98, 146.83, 196, 246.94, 293.66, 392, 493.88]) {
-    tone(ctx, master, {
-      type: 'triangle',
-      freq,
-      t0: first,
-      dur: 1.6,
-      peak: freq < 160 ? 0.08 : 0.046,
-      attack: 0.018,
-      release: 1.15,
-    })
-  }
-  tone(ctx, master, {
-    type: 'sine',
-    freq: 1567.98,
-    t0: first + 0.12,
-    dur: 0.5,
-    peak: 0.04,
-    attack: 0.008,
-    release: 0.38,
-  })
-  tone(ctx, master, {
-    type: 'sine',
-    freq: 2349.32,
-    t0: first + 0.3,
-    dur: 0.36,
-    peak: 0.026,
-    attack: 0.008,
-    release: 0.26,
-  })
-}
-
-/** 마이페이지 진입 — 사물함 오픈 + 홈 베이스 차임 (~4.0초) */
-function playMyPageEnter(ctx) {
-  const t0 = ctx.currentTime
-  const master = ctx.createGain()
-  master.gain.setValueAtTime(0.0001, t0)
-  master.gain.exponentialRampToValueAtTime(0.36, t0 + 0.06)
-  master.gain.setValueAtTime(0.36, t0 + 3.2)
-  master.gain.exponentialRampToValueAtTime(0.0001, t0 + 4.05)
-  master.connect(ctx.destination)
-
-  // 문이 열리는 클릭 + 누가쉬
-  noiseBurst(ctx, master, { t0, dur: 0.12, peak: 0.06, hp: 2200, lp: 7600 })
-  noiseBurst(ctx, master, { t0: t0 + 0.1, dur: 0.32, peak: 0.055, hp: 500, lp: 3400 })
-  kick(ctx, master, t0 + 0.08)
-  clap(ctx, master, t0 + 0.26)
-
-  // 내 공간 멜로디 — F 메이저 (따뜻하고 활기)
-  const home = [
-    { at: 0.22, freq: 349.23 },
-    { at: 0.46, freq: 440 },
-    { at: 0.7, freq: 523.25 },
-    { at: 0.96, freq: 587.33 },
-    { at: 1.24, freq: 698.46 },
-    { at: 1.56, freq: 880 },
-  ]
-  for (const n of home) {
-    tone(ctx, master, {
-      type: 'triangle',
-      freq: n.freq,
-      t0: t0 + n.at,
-      dur: 0.4,
-      peak: 0.058,
-      attack: 0.012,
-      release: 0.28,
-    })
-    tone(ctx, master, {
-      type: 'sine',
-      freq: n.freq * 2,
-      t0: t0 + n.at + 0.04,
-      dur: 0.22,
-      peak: 0.022,
-      attack: 0.008,
-      release: 0.16,
-    })
-  }
-
-  // 부드러운 베이스 홈
-  for (const freq of [87.31, 130.81, 174.61]) {
-    tone(ctx, master, {
-      type: 'triangle',
-      freq,
-      t0: t0 + 0.28,
-      dur: 3.1,
-      peak: freq < 100 ? 0.06 : 0.032,
-      attack: 0.28,
-      release: 1.15,
-    })
-  }
-
-  // 도착 — F 메이저 홈 코드
-  const arrive = t0 + 2.22
-  kick(ctx, master, arrive)
-  clap(ctx, master, arrive)
-  clap(ctx, master, arrive + 0.12)
-  for (const freq of [174.61, 220, 261.63, 349.23, 440, 523.25]) {
-    tone(ctx, master, {
-      type: 'triangle',
-      freq,
-      t0: arrive,
-      dur: 1.55,
-      peak: freq < 240 ? 0.068 : 0.04,
-      attack: 0.02,
-      release: 1.15,
-    })
-  }
-  tone(ctx, master, {
-    type: 'sine',
-    freq: 1396.91,
-    t0: arrive + 0.14,
-    dur: 0.48,
-    peak: 0.034,
-    attack: 0.01,
-    release: 0.36,
   })
 }
 
@@ -1230,8 +1091,9 @@ const PLAYERS = {
   hotEnter: playHotEnter,
   newEnter: playNewEnter,
   landingEnter: playLandingEnter,
-  rankingEnter: playRankingEnter,
-  myPageEnter: playMyPageEnter,
+  rankingEnter: playMainWelcome,
+  myPageEnter: playMainWelcome,
+  matchupsEnter: playMainWelcome,
   voteConfirm: playVoteConfirm,
   matchupCreated: playMatchupCreated,
   challengeComplete: playChallengeComplete,

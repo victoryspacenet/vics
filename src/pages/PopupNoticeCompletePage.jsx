@@ -18,7 +18,7 @@ export function PopupNoticeCompletePage() {
     : '현재 팝업이 노출 중입니다'
 
   return (
-    <div className="min-h-screen bg-gray-50 w-full min-w-0">
+    <div className="min-h-screen w-full min-w-0">
       <div className="max-w-xl mx-auto w-full">
         {/* 헤더 */}
         <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 py-3">

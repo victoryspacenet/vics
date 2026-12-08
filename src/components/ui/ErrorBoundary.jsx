@@ -43,7 +43,7 @@ export class ErrorBoundary extends Component {
       const devStack = err instanceof Error ? err.stack : ''
 
       return (
-        <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-gray-50">
+        <div className="min-h-screen flex flex-col items-center justify-center p-6">
           <div className="max-w-sm w-full bg-white rounded-2xl shadow-lg border border-gray-100 p-8 text-center">
             <p className="text-4xl mb-4">😵</p>
             <h1 className="text-lg font-black text-[#22282E] mb-2">문제가 발생했어요</h1>

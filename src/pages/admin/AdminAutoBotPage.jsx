@@ -212,14 +212,14 @@ export function AdminAutoBotPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <Loader2 size={32} className="animate-spin text-emerald-500" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <div className="max-w-3xl mx-auto px-4 py-6">
 
         {/* 브레드크럼 */}

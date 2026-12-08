@@ -18,6 +18,7 @@ import { resolveSiteUrl, getOAuthRedirectToUrl } from '../lib/siteApiBase'
 import { isCapacitorNativeShell } from '../lib/capacitorShell'
 import { signInWithOAuthNative } from '../lib/mobileOAuth'
 import { isInAppBrowser, getExternalBrowserLabel } from '../lib/inAppBrowser'
+import { hasMemberDevice } from '../lib/memberDevice'
 import { InAppBrowserLoginBanner } from '../components/auth/InAppBrowserLoginBanner'
 import {
   PasswordRecoveryShell,
@@ -85,12 +86,14 @@ const SOCIAL_PROVIDERS = [
   },
 ]
 
-function SocialButtons({ oauthReturnPath = '/', tone = 'default' }) {
+function SocialButtons({ oauthReturnPath = '/', tone = 'default', access = 'idle' }) {
   const [loadingProvider, setLoadingProvider] = useState(null)
   const { showToast } = useUIStore()
   const isMz = tone === 'mz'
+  const allowed = access === 'member'
 
   const handleSocial = async (provider) => {
+    if (!allowed) return
     if (isInAppBrowser()) {
       const browser = getExternalBrowserLabel()
       showToast(
@@ -132,9 +135,11 @@ function SocialButtons({ oauthReturnPath = '/', tone = 'default' }) {
       {SOCIAL_PROVIDERS.map((p) => (
         <button
           key={p.id}
+          type="button"
           onClick={() => handleSocial(p.id)}
-          disabled={!!loadingProvider}
-          className={`w-full flex items-center justify-center gap-3 text-sm transition-all disabled:opacity-70 ${
+          disabled={!allowed || !!loadingProvider}
+          aria-disabled={!allowed}
+          className={`w-full flex items-center justify-center gap-3 text-sm transition-all disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none disabled:hover:scale-100 ${
             isMz
               ? `rounded-2xl py-3.5 font-bold shadow-lg shadow-black/5 ring-1 ring-white/60 ${p.bg} ${p.text} hover:scale-[1.02] hover:shadow-xl active:scale-[0.98]`
               : `py-3 rounded-xl font-semibold ${p.bg} ${p.text}`
@@ -151,9 +156,15 @@ function SocialButtons({ oauthReturnPath = '/', tone = 'default' }) {
           isMz ? 'mt-1 px-0.5 text-fuchsia-900/55' : 'mt-2.5 px-0.5'
         }`}
       >
-        소셜 로그인은 보안 인증을 위해 주소창이 잠시 바뀔 수 있어요(예:{' '}
-        <span className="whitespace-nowrap font-medium text-gray-600">…supabase.co</span>
-        ). 이어서 Google·카카오 또는 VICS로 돌아오는 정상 단계입니다.
+        {allowed
+          ? (
+            <>
+              소셜 로그인은 보안 인증을 위해 주소창이 잠시 바뀔 수 있어요(예:{' '}
+              <span className="whitespace-nowrap font-medium text-gray-600">…supabase.co</span>
+              ). 이어서 Google·카카오 또는 VICS로 돌아오는 정상 단계입니다.
+            </>
+          )
+          : '이메일로 회원가입한 회원만 소셜 로그인을 사용할 수 있어요.'}
       </p>
     </div>
   )
@@ -172,6 +183,7 @@ export function LoginPage() {
   const [emailVerifyHint, setEmailVerifyHint] = useState(false)
   const [resending, setResending] = useState(false)
   const [resendCooldown, setResendCooldown] = useState(0)
+  const socialAccess = hasMemberDevice() ? 'member' : 'idle'
 
   useEffect(() => {
     if (resendCooldown <= 0) return undefined
@@ -298,7 +310,7 @@ export function LoginPage() {
       <InAppBrowserLoginBanner tone="mz" />
 
       <RecoveryGlassCard>
-        <SocialButtons oauthReturnPath={returnAfterLogin} tone="mz" />
+        <SocialButtons oauthReturnPath={returnAfterLogin} tone="mz" access={socialAccess} />
 
         <div className="my-6 flex items-center gap-3">
           <div className="h-px flex-1 bg-gradient-to-r from-transparent via-fuchsia-300/50 to-transparent" />
@@ -413,6 +425,7 @@ export function LoginModal({ onClose }) {
   const [emailVerifyHint, setEmailVerifyHint] = useState(false)
   const [resending, setResending] = useState(false)
   const [resendCooldown, setResendCooldown] = useState(0)
+  const socialAccess = hasMemberDevice() ? 'member' : 'idle'
 
   useEffect(() => {
     if (resendCooldown <= 0) return undefined
@@ -515,7 +528,7 @@ export function LoginModal({ onClose }) {
           <InAppBrowserLoginBanner tone="mz" />
         </div>
 
-        <SocialButtons oauthReturnPath={oauthReturnPath} tone="mz" />
+        <SocialButtons oauthReturnPath={oauthReturnPath} tone="mz" access={socialAccess} />
 
         <div className="my-5 flex items-center gap-3">
           <div className="h-px flex-1 bg-gradient-to-r from-transparent via-fuchsia-300/50 to-transparent" />

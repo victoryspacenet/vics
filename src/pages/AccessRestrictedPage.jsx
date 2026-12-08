@@ -101,7 +101,7 @@ export function AccessRestrictedPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white flex flex-col items-center px-4 py-8 sm:py-12 max-w-lg mx-auto">
+      <div className="min-h-screen bg-transparent flex flex-col items-center px-4 py-8 sm:py-12 max-w-lg mx-auto">
         <div className="mb-8">
           <Logo size={40} dark={false} link={true} />
         </div>
@@ -125,7 +125,7 @@ export function AccessRestrictedPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white flex flex-col items-center justify-center px-4">
+      <div className="min-h-screen bg-transparent flex flex-col items-center justify-center px-4">
         <div className="h-10 w-10 border-2 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mb-4" />
         <p className="text-sm font-bold text-gray-500">제한 정보를 불러오는 중…</p>
       </div>
@@ -134,7 +134,7 @@ export function AccessRestrictedPage() {
 
   if (!info) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white flex flex-col items-center px-4 py-12 max-w-lg mx-auto text-center">
+      <div className="min-h-screen bg-transparent flex flex-col items-center px-4 py-12 max-w-lg mx-auto text-center">
         <div className="mb-8">
           <Logo size={40} dark={false} link={true} />
         </div>
@@ -153,7 +153,7 @@ export function AccessRestrictedPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white flex flex-col items-center px-4 py-8 sm:py-12 max-w-lg mx-auto">
+    <div className="min-h-screen bg-transparent flex flex-col items-center px-4 py-8 sm:py-12 max-w-lg mx-auto">
       <div className="mb-8">
         <Logo size={40} dark={false} link={true} />
       </div>

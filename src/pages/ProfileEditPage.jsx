@@ -18,7 +18,7 @@ import { FandomGoldExclusiveEmojiBar } from '../components/fandom/FandomGoldExcl
 
 /** MZ 파스텔 — 마이페이지와 동일 계열 */
 const PAGE_BG =
-  'bg-gradient-to-br from-rose-50/98 via-fuchsia-50/35 to-cyan-50/50'
+  'bg-transparent'
 const SECTION_CARD =
   'rounded-2xl border border-pink-100/50 bg-white/95 shadow-[0_4px_28px_-10px_rgba(244,114,182,0.18)] backdrop-blur-[2px] overflow-hidden'
 const HEADER_GLASS =

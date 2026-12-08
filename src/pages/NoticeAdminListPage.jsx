@@ -22,7 +22,7 @@ import { cn } from '../lib/utils'
 const PAGE_SIZE = 10
 
 const PAGE_BG =
-  'min-h-full w-full min-w-0 bg-gradient-to-b from-slate-100/90 via-white to-emerald-50/35 pb-16'
+  'min-h-full w-full min-w-0 bg-transparent pb-16'
 
 const fieldClass =
   'rounded-xl border-2 border-gray-200/90 bg-white px-3 py-2 text-sm font-semibold text-[#22282E] shadow-sm transition placeholder:text-gray-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/25'

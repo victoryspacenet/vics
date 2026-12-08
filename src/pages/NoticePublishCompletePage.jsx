@@ -38,7 +38,7 @@ export function NoticePublishCompletePage() {
       : '특정 티어'
 
   return (
-    <div className="min-h-full w-full min-w-0 bg-gradient-to-b from-slate-100/80 via-white to-emerald-50/30 pb-16">
+    <div className="min-h-full w-full min-w-0 bg-transparent pb-16">
       <div className="mx-auto w-full max-w-xl px-4 py-8 sm:px-6">
         <div className="relative mb-8 overflow-hidden rounded-2xl border-2 border-emerald-200/70 bg-gradient-to-br from-emerald-50/95 via-white to-violet-50/50 px-5 py-6 shadow-sm">
           <div

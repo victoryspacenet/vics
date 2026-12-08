@@ -10,6 +10,7 @@ import { isRejoinCooldownDbError, REJOIN_COOLDOWN_USER_MESSAGE } from '../lib/re
 import { useAuthStore } from '../store/authStore'
 import { useUIStore } from '../store/uiStore'
 import { markSignupJustCompleted, playUxSound } from '../lib/uxSounds'
+import { markMemberDevice } from '../lib/memberDevice'
 import { Logo } from '../components/ui/Logo'
 import { SignupTasteSection } from '../components/signup/SignupTasteSection'
 import { isSignupTasteComplete, normalizeSignupTasteAnswers, SIGNUP_TASTE_QUESTIONS } from '../lib/signupTasteQuestions'
@@ -120,6 +121,7 @@ export function SignupPage() {
         },
       })
       if (error) throw error
+      markMemberDevice()
 
       const session = authData?.session
       const newUser = authData?.user

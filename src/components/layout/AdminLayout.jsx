@@ -77,7 +77,7 @@ export function AdminLayout() {
   // 세션·운영자 권한 확인 전에는 판단 보류
   if (authLoading || (user?.email && loading)) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+      <div className="min-h-screen bg-transparent flex items-center justify-center">
         <div className="text-sm font-medium text-gray-400">로딩 중…</div>
       </div>
     )
@@ -107,7 +107,7 @@ export function AdminLayout() {
     (stNav.allowsMenuRead('dashboard') ? '/admin/dashboard' : '/')
 
   return (
-    <div className="min-h-screen bg-gray-100 flex">
+    <div className="min-h-screen bg-transparent flex">
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/50 lg:hidden"

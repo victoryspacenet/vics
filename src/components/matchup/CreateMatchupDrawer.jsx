@@ -44,6 +44,7 @@ import { SmartphoneCameraCapture } from '../mobile/SmartphoneCameraCapture'
 import { MatchupTextContentInput } from './MatchupTextContentInput'
 import { getMatchupCategories } from '../../lib/categoryAdminStorage'
 import { checkMatchupCategorySimilarity } from '../../lib/matchupCategorySimilarityApi'
+import { anchorCreatedVoteWindow, normalizeVoteHours } from '../../lib/matchupVoteWindow'
 import {
   clampMatchupTags,
   MAX_MATCHUP_TAGS,
@@ -110,19 +111,18 @@ function durationFromCreatedAndExpires(created_at, expires_at) {
   return h >= 48 ? '48' : '24'
 }
 
-/** 투표 마감: 신규는 생성 시각 기준, 수정은 매치업 created_at 기준(폼의 24/48h와 일치) */
+/** 투표 마감: 수정은 매치업 created_at + 24/48시간. 신규는 저장 직후 서버 시각으로 다시 맞춘다. */
 function computeExpiresAtIso({ durationHoursStr, matchupCreatedAt, isEdit }) {
   const hours = parseInt(durationHoursStr, 10)
   if (!Number.isFinite(hours) || hours <= 0) return null
+  const exactHours = hours >= 36 ? 48 : 24
   if (isEdit && matchupCreatedAt) {
     const start = new Date(matchupCreatedAt)
     if (!Number.isNaN(start.getTime())) {
-      return new Date(start.getTime() + hours * 3600000).toISOString()
+      return new Date(start.getTime() + exactHours * 3600000).toISOString()
     }
   }
-  const d = new Date()
-  d.setHours(d.getHours() + hours)
-  return d.toISOString()
+  return new Date(Date.now() + exactHours * 3600000).toISOString()
 }
 
 /** A측 폼 값 ↔ DB 스냅샷 동일 여부 (수정 모드 dirty 판별) */
@@ -629,12 +629,16 @@ export function CreateMatchupDrawer({ onCreated }) {
         category: category || null,
         expires_at: expiresAt,
         status: 'active',
-      }).select('id').single()
+      }).select('id, created_at').single()
 
       if (error) {
         if (error.code === '42501') throw new Error('로그인 상태를 확인해주세요.')
         if (error.code === '23503') throw new Error('프로필 없음. 새로고침 후 다시 시도해주세요.')
         throw new Error(error.message || '생성 중 오류가 발생했어요.')
+      }
+
+      if (inserted?.id) {
+        await anchorCreatedVoteWindow(inserted.id, normalizeVoteHours(duration), inserted.created_at)
       }
 
       playUxSound('matchupCreated')

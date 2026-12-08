@@ -38,6 +38,7 @@ import { uploadMatchupMediaValidated, warmupMatchupMediaUploadSession } from '..
 import { SmartphoneCameraCapture } from '../mobile/SmartphoneCameraCapture'
 import { MatchupTextContentInput } from './MatchupTextContentInput'
 import { checkMatchupChallengeSimilarity } from '../../lib/matchupChallengeSimilarityApi'
+import { openMatchupVoteWindow, snapVoteHours, voteDeadlineIso } from '../../lib/matchupVoteWindow'
 import { getCategoryLabelById } from '../../lib/categoryAdminStorage'
 import {
   assertMatchupSideTypeEquals,
@@ -444,20 +445,18 @@ export function ChallengeDrawer() {
         updated_at: new Date().toISOString(),
       }
 
-      // 도전 완료 시 투표 기간을 현재 시각 기준으로 리셋
-      // (A가 매치업을 오래전에 만들었을 경우 expires_at이 과거일 수 있음)
+      // 양쪽이 모두 올라온 시각부터 24시간 또는 48시간.
+      // 생성 시각과 마감 시각의 시차로 45시간·21시간처럼 줄어든 값은 여기서 되돌린다.
+      let voteHours = 24
       let freshExpiresAt = null
+      let joinedAt = null
       if (!isEditRun) {
         const origCreated = challengeMatchup?.created_at
         const origExpires = challengeMatchup?.expires_at
-        if (origCreated && origExpires) {
-          const durationMs = new Date(origExpires) - new Date(origCreated)
-          // 최소 24h, 최대 48h 범위로 클램프
-          const clampedMs = Math.max(24 * 3600000, Math.min(48 * 3600000, durationMs))
-          freshExpiresAt = new Date(Date.now() + clampedMs).toISOString()
-        } else {
-          freshExpiresAt = new Date(Date.now() + 24 * 3600000).toISOString()
-        }
+        voteHours = origCreated && origExpires ? snapVoteHours(origCreated, origExpires) : 24
+        const startedMs = Date.now()
+        joinedAt = new Date(startedMs).toISOString()
+        freshExpiresAt = voteDeadlineIso(startedMs, voteHours)
       }
 
       const insertChallengerFields = isEditRun
@@ -466,7 +465,7 @@ export function ChallengeDrawer() {
             right_label: profile?.nickname || 'B',
             right_user_id: user.id,
             is_complete: true,
-            challenger_joined_at: new Date().toISOString(),
+            ...(joinedAt ? { challenger_joined_at: joinedAt } : {}),
             ...(freshExpiresAt ? { expires_at: freshExpiresAt } : {}),
           }
 
@@ -501,6 +500,10 @@ export function ChallengeDrawer() {
           throw new Error('수정 권한이 없거나 이미 변경된 매치업이에요.')
         }
         throw new Error('도전 등록에 실패했어요. 이미 다른 사람이 먼저 도전했을 수 있어요. 페이지를 새로고침해 주세요.')
+      }
+
+      if (!isEditRun) {
+        await openMatchupVoteWindow(challengeMatchup.id, voteHours)
       }
 
       clearChallengeDraft(challengeMatchup.id, user.id)

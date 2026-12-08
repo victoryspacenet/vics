@@ -23,7 +23,7 @@ import {
 } from '../lib/bannerHighlightBoost'
 import { MainPagination } from '../components/main/MainPagination'
 
-const PAGE_BG = 'bg-gradient-to-br from-violet-50/90 via-fuchsia-50/35 to-amber-50/45'
+const PAGE_BG = 'bg-transparent'
 const HEADER_GLASS =
   'bg-gradient-to-b from-white/90 via-violet-50/40 to-fuchsia-50/20 backdrop-blur-md border-b border-violet-100/55'
 

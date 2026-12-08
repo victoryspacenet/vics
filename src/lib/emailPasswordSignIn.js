@@ -1,6 +1,7 @@
 import { supabase } from './supabase'
 import { setAuthSessionCache } from './authSessionCache'
 import { useAuthStore } from '../store/authStore'
+import { markMemberDevice } from './memberDevice'
 
 /**
  * signInWithPassword 직후 — onAuthStateChange 타이밍에 의존하지 않고
@@ -11,6 +12,7 @@ export async function completeEmailPasswordSignIn(signInData) {
   const user = signInData?.user
   const session = signInData?.session
   if (!user?.id) throw new Error('로그인 정보를 받지 못했어요')
+  markMemberDevice()
 
   if (session?.access_token) setAuthSessionCache(session)
   useAuthStore.getState().setUser(user)

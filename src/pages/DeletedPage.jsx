@@ -28,7 +28,7 @@ export function DeletedPage() {
     : null
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white flex flex-col items-center justify-center px-6 py-12 max-w-screen-sm mx-auto">
+    <div className="min-h-screen bg-transparent flex flex-col items-center justify-center px-6 py-12 max-w-screen-sm mx-auto">
 
       {/* 로고 */}
       <div className={`mb-10 transition-all duration-700 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>

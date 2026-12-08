@@ -155,7 +155,7 @@ export function AdminSystemPushPage() {
   const totalEventCount = EVENT_GROUPS.reduce((s, g) => s + g.events.length, 0)
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <div className="max-w-3xl mx-auto px-4 py-6">
 
         {/* 브레드크럼 */}

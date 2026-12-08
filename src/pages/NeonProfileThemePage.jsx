@@ -23,7 +23,7 @@ import {
   setNeonProfileThemeRpc,
 } from '../lib/neonProfileTheme'
 
-const PAGE_BG = 'bg-gradient-to-br from-fuchsia-50/90 via-violet-50/35 to-indigo-50/45'
+const PAGE_BG = 'bg-transparent'
 const HEADER_GLASS =
   'bg-gradient-to-b from-white/90 via-fuchsia-50/40 to-violet-50/20 backdrop-blur-md border-b border-fuchsia-100/55'
 

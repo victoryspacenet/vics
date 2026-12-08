@@ -27,7 +27,7 @@ import {
 } from '../lib/mainSpotlight'
 import { MainPagination } from '../components/main/MainPagination'
 
-const PAGE_BG = 'bg-gradient-to-br from-amber-50/90 via-orange-50/40 to-violet-50/50'
+const PAGE_BG = 'bg-transparent'
 const HEADER_GLASS =
   'bg-gradient-to-b from-white/90 via-amber-50/40 to-orange-50/20 backdrop-blur-md border-b border-orange-100/55'
 

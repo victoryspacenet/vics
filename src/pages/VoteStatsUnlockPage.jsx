@@ -23,7 +23,7 @@ import {
 } from '../lib/voteStatsUnlock'
 import { MainPagination } from '../components/main/MainPagination'
 
-const PAGE_BG = 'bg-gradient-to-br from-teal-50/90 via-cyan-50/35 to-sky-50/45'
+const PAGE_BG = 'bg-transparent'
 const HEADER_GLASS =
   'bg-gradient-to-b from-white/90 via-teal-50/40 to-cyan-50/20 backdrop-blur-md border-b border-teal-100/55'
 

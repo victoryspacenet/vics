@@ -21,7 +21,7 @@ import { LAYOUT_CONTENT_MAX_WIDTH_CLASS } from '../lib/layoutShellClasses'
 import { BANNER_HIGHLIGHT_COST } from '../lib/bannerHighlightBoost'
 import { isRankingBadgeActive, getRankingBadgeDays, getRankingBadgeRemainingDays } from '../lib/rankingBadge'
 
-const PAGE_BG = 'bg-gradient-to-br from-amber-50/90 via-fuchsia-50/35 to-violet-50/50'
+const PAGE_BG = 'bg-transparent'
 const HEADER_GLASS =
   'bg-gradient-to-b from-white/90 via-rose-50/40 to-fuchsia-50/20 backdrop-blur-md border-b border-pink-100/55'
 

@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 import { supabase } from '../lib/supabase'
+import { resolveSiteUrl } from '../lib/siteApiBase'
+import { markMemberDevice } from '../lib/memberDevice'
 import { MAIN_SPOTLIGHT_1H_COST } from '../lib/mainSpotlight'
 import { isRejoinCooldownDbError, REJOIN_COOLDOWN_USER_MESSAGE } from '../lib/rejoinCooldown'
 import { runWhenIdle } from '../lib/runDeferred'
@@ -65,8 +67,46 @@ function extractNickname(user) {
   return clean
 }
 
+function hasEmailSignup(user) {
+  const providers = user?.app_metadata?.providers
+  if (Array.isArray(providers) && providers.includes('email')) return true
+  if (Array.isArray(user?.identities) && user.identities.some((row) => row?.provider === 'email')) return true
+  const provider = user?.app_metadata?.provider
+  return !provider || provider === 'email'
+}
+
+/** 소셜만으로 생긴 세션이면 로그아웃하고 그 계정을 지운다. 막았으면 true. */
+async function blockUnregisteredSocialLogin(user) {
+  if (hasEmailSignup(user)) return false
+  console.warn('[ensureProfile] blocked unregistered social login:', {
+    provider: user?.app_metadata?.provider,
+    userId: user?.id,
+  })
+  try {
+    const { data: sessionData } = await supabase.auth.getSession()
+    const token = sessionData?.session?.access_token
+    if (token) {
+      await fetch(resolveSiteUrl('/api/reject-social-signup'), {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      })
+    }
+  } catch (e) {
+    console.warn('[ensureProfile] reject social signup:', e?.message || e)
+  }
+  await useAuthStore.getState().signOut()
+  useUIStore.getState().showToast(
+    '아직 가입되지 않은 계정이에요. 먼저 이메일로 회원가입을 진행해 주세요.',
+    'error',
+  )
+  return true
+}
+
 async function ensureProfile(user) {
   try {
+    if (hasEmailSignup(user)) markMemberDevice()
+    if (await blockUnregisteredSocialLogin(user)) return
+
     // 프로필 존재 여부 확인
     const { data: existing, error: selectErr } = await supabase
       .from('profiles')
@@ -112,19 +152,6 @@ async function ensureProfile(user) {
         }
       }
       await grantSignupBonusIfNeeded(user.id)
-      return
-    }
-
-    // 소셜 로그인은 이미 회원가입(이메일/비밀번호)한 유저만 사용 가능 — 여기서 프로필이
-    // 없다는 건 이 계정으로 한 번도 가입한 적이 없다는 뜻이라, 자동 가입시키지 않고 차단.
-    const provider = user.app_metadata?.provider
-    if (provider && provider !== 'email') {
-      console.warn('[ensureProfile] blocked unregistered social login:', { provider, userId: user.id })
-      await useAuthStore.getState().signOut()
-      useUIStore.getState().showToast(
-        '아직 가입되지 않은 계정이에요. 먼저 이메일로 회원가입을 진행해 주세요.',
-        'error',
-      )
       return
     }
 

@@ -121,21 +121,18 @@ export function Header() {
             'lg:justify-end lg:overflow-visible',
           )}
         >
-        {/* 빅스사용법 — 바이올렛·인디고 MZ */}
+        {/* 빅스사용법 — 다른 탭의 1.5배, 채워진 가이드 버튼 */}
         <Link
           to="/landing"
           className={cn(
-            'flex flex-shrink-0 touch-manipulation items-center gap-1.5 rounded-2xl border px-3 py-2.5 text-xs font-black transition-all duration-300 sm:py-2 sm:text-sm whitespace-nowrap',
+            'vics-gnb-guide flex flex-shrink-0 touch-manipulation items-center gap-[9px] rounded-3xl border px-[18px] py-[15px] text-[18px] font-black leading-none whitespace-nowrap transition-all duration-300 hover:brightness-110 active:scale-[0.98] sm:py-3 sm:text-[21px]',
             shellLd
-              ? location.pathname === '/landing'
-                ? 'border-violet-400/50 bg-gradient-to-br from-violet-500 via-indigo-600 to-slate-900 text-violet-50 shadow-[0_4px_18px_-4px_rgba(139,92,246,0.35)] ring-1 ring-violet-200/25'
-                : 'border-slate-600/80 bg-slate-900/70 text-violet-100/90 hover:border-violet-500/40 hover:bg-slate-800/80 hover:shadow-md hover:shadow-violet-900/30 active:scale-[0.98]'
-              : location.pathname === '/landing'
-                ? 'border-violet-400/50 bg-gradient-to-br from-violet-400 via-indigo-500 to-purple-600 text-white shadow-[0_4px_18px_-4px_rgba(139,92,246,0.45)] ring-1 ring-white/60'
-                : 'border-violet-200/70 bg-gradient-to-br from-violet-50/90 to-indigo-50/40 text-violet-800 hover:border-violet-300 hover:from-violet-50 hover:to-indigo-50 hover:shadow-md hover:shadow-violet-200/30 active:scale-[0.98]',
+              ? 'border-violet-300/70 bg-gradient-to-br from-violet-400 via-fuchsia-500 to-indigo-600 text-white'
+              : 'border-violet-200/90 bg-gradient-to-br from-violet-500 via-fuchsia-500 to-indigo-600 text-white',
+            location.pathname === '/landing' && 'ring-2 ring-white/90',
           )}
         >
-          <Sparkles size={14} strokeWidth={2.4} className="shrink-0" />
+          <Sparkles size={21} strokeWidth={2.4} className="shrink-0" />
           빅스사용법
         </Link>
         {/* 매치업목록 — 민트·라임 MZ */}

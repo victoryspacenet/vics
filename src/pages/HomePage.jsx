@@ -30,6 +30,7 @@ import { cn } from '../lib/utils'
 import { storedCategoryValuesForFilter } from '../lib/matchupCategoryAliases'
 import { sanitizeMatchupTagToken } from '../lib/matchupTags'
 import { parseListPageParam, patchSearchParamsPage } from '../lib/listPageNav'
+import { usePageEnterSound } from '../lib/uxSounds'
 
 const SORT_OPTIONS = [
   { id: 'newest',  label: '최신순', icon: '🔃' },
@@ -42,6 +43,7 @@ const PAGE_SIZE = 20
 const VALID_FILTERS = VALID_MATCHUPS_FEED_FILTERS
 
 export function HomePage({ refreshRef }) {
+  usePageEnterSound('matchupsEnter')
   const [searchParams, setSearchParams] = useSearchParams()
   const filterParam = searchParams.get('filter')
   const filter = VALID_FILTERS.includes(filterParam) ? filterParam : 'active'

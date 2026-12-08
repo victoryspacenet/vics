@@ -21,7 +21,7 @@ export function AppealCompletePage() {
   const displayReceiptNo = receiptId ? (receiptId.startsWith('#') ? receiptId : `#${receiptId}`) : '-'
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <div className={cn(LAYOUT_CONTENT_MAX_WIDTH_CLASS, 'mx-auto')}>
         {/* 헤더: 뒤로 + 제목 + X */}
         <div className="sticky top-0 z-10 bg-gray-50 border-b border-gray-100 px-4 py-3 flex items-center gap-3">

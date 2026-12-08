@@ -5,7 +5,7 @@ import { useUIStore } from '../store/uiStore'
 import { getPopupNotice } from '../lib/popupNoticeStorage'
 
 const PAGE_BG =
-  'min-h-full w-full min-w-0 bg-gradient-to-b from-slate-100/90 via-white to-violet-50/35 pb-16'
+  'min-h-full w-full min-w-0 bg-transparent pb-16'
 
 function sortPathEntries(obj) {
   if (!obj || typeof obj !== 'object') return []

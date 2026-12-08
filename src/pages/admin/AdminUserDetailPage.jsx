@@ -392,7 +392,7 @@ export function AdminUserDetailPage() {
           </div>
         </SectionCard>
 
-        <SectionCard icon={BarChart3} title="활동 통계" subtitle="생성·투표 활동 요약">
+        <SectionCard icon={BarChart3} title="활동 통계" subtitle="생성·투표·댓글 활동 요약">
           <div className="space-y-4">
             <div className="rounded-xl border border-sky-100 bg-sky-50/50 px-3 py-3 sm:px-4">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -405,7 +405,9 @@ export function AdminUserDetailPage() {
                 />
               </div>
               <p className="mt-1 text-sm font-bold text-[#22282E]">
-                생성 {(user.matchupsCreated ?? 0).toLocaleString()}회
+                NEW 생성 {(user.newMatchupsCreated ?? 0).toLocaleString()}회
+                <span className="mx-1.5 text-gray-300">·</span>
+                최종 생성 {(user.finalMatchupsCreated ?? 0).toLocaleString()}회
                 <span className="mx-1.5 text-gray-300">·</span>
                 <span className="tabular-nums text-emerald-700">
                   {(user.matchupResultPoints ?? 0).toLocaleString()}P
@@ -429,6 +431,22 @@ export function AdminUserDetailPage() {
                   {(user.voteParticipationPoints ?? 0).toLocaleString()}P
                 </span>
               </p>
+            </div>
+            <div className="rounded-xl border border-rose-100 bg-rose-50/40 px-3 py-3 sm:px-4">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-rose-800/80">
+                댓글쓰기
+              </p>
+              {Array.isArray(user.recentCommentPreviews) && user.recentCommentPreviews.length > 0 ? (
+                <ul className="mt-1.5 space-y-1">
+                  {user.recentCommentPreviews.map((comment) => (
+                    <li key={comment.id} className="text-sm font-bold leading-snug text-[#22282E] break-all">
+                      {comment.text}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 text-sm font-semibold text-[#22282E]">—</p>
+              )}
             </div>
             <div className="rounded-xl border border-gray-100 bg-gray-50/60 px-3 py-3 sm:px-4">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

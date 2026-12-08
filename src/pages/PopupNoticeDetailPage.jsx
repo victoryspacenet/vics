@@ -61,7 +61,7 @@ export function PopupNoticeDetailPage() {
 
   if (loadState === 'loading') {
     return (
-      <div className="min-h-screen w-full min-w-0 bg-gray-50">
+      <div className="min-h-screen w-full min-w-0">
         <div className="mx-auto w-full max-w-2xl px-4 py-12">
           <p className="text-center text-sm font-medium text-gray-500">불러오는 중…</p>
         </div>
@@ -71,7 +71,7 @@ export function PopupNoticeDetailPage() {
 
   if (!popup) {
     return (
-      <div className="min-h-screen bg-gray-50 w-full min-w-0">
+      <div className="min-h-screen w-full min-w-0">
         <div className="max-w-2xl mx-auto w-full px-4 py-8">
           <p className="text-gray-500 text-center">팝업을 찾을 수 없어요.</p>
           <Link
@@ -92,7 +92,7 @@ export function PopupNoticeDetailPage() {
   const isEnded = endDate && endDate < now
 
   return (
-    <div className="min-h-screen bg-gray-50 w-full min-w-0">
+    <div className="min-h-screen w-full min-w-0">
       <div className="max-w-2xl mx-auto w-full">
         <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">

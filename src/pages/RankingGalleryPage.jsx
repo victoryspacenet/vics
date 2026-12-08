@@ -10,7 +10,7 @@ import { shareRankingGallery } from '../lib/socialShare'
 import { cn } from '../lib/utils'
 
 const PAGE_BG =
-  'bg-gradient-to-br from-rose-50/98 via-fuchsia-50/35 to-cyan-50/50 min-h-screen'
+  'bg-transparent min-h-screen'
 const HEADER_GLASS =
   'sticky top-0 z-30 bg-gradient-to-b from-white/90 via-rose-50/40 to-fuchsia-50/20 backdrop-blur-md border-b border-pink-100/55'
 

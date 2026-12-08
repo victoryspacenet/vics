@@ -81,6 +81,12 @@
   force = true
 
 [[redirects]]
+  from = "/api/reject-social-signup"
+  to = "/.netlify/functions/reject-social-signup"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/nickname-check"
   to = "/.netlify/functions/nickname-check"
   status = 200

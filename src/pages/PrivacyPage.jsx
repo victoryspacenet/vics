@@ -3,7 +3,7 @@ import { ChevronLeft, ShieldCheck } from 'lucide-react'
 import { Logo } from '../components/ui/Logo'
 import { cn } from '../lib/utils'
 
-const PAGE_BG = 'bg-gradient-to-br from-rose-50/98 via-fuchsia-50/35 to-cyan-50/50'
+const PAGE_BG = 'bg-transparent'
 const HEADER_GLASS =
   'bg-gradient-to-b from-white/90 via-rose-50/40 to-fuchsia-50/20 backdrop-blur-md border-b border-pink-100/55'
 
