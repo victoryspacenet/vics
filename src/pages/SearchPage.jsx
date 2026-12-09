@@ -9,18 +9,6 @@ import { storedCategoryValuesForFilter } from '../lib/matchupCategoryAliases'
 import { MainMatchupCard } from '../components/main/MainMatchupCard'
 import { MainCardSkeleton } from '../components/main/MainCardSkeleton'
 
-/** 카테고리 설정이 없을 때 사용할 기본 목록 (id → label) */
-const DEFAULT_CAT_OPTIONS = [
-  { value: 'eternal_quest', label: '영원한 난제' },
-  { value: 'romance',       label: '연애' },
-  { value: 'relationships', label: '인간관계' },
-  { value: 'work_life',     label: '직장&갓생' },
-  { value: 'balance_game',  label: '밸런스게임' },
-  { value: 'food_gourmet',  label: '맛집&맛식' },
-  { value: 'fashion',       label: '패션' },
-  { value: 'lifestyle',     label: '라이프 스타일' },
-]
-
 const PAGE_SIZE = 12
 
 const SORT_OPTIONS = [
@@ -58,8 +46,7 @@ export function SearchPage() {
       /** PostgREST or() 안에서 쉼표·따옴표와 충돌하지 않도록 ilike 패턴을 큰따옴표로 감쌈 */
       const ilikePatternQuoted = `"${`%${q.trim()}%`.replace(/"/g, '""')}"`
 
-      // 카테고리 목록을 Supabase에서 직접 가져와 최신 상태로 사용
-      let catList = DEFAULT_CAT_OPTIONS
+      let catList = []
       try {
         const { data: cfgRow } = await supabase
           .from('category_admin_config')
@@ -71,7 +58,7 @@ export function SearchPage() {
           catList = remote.map((c) => ({ value: c.id, label: c.label || c.slug || c.id }))
         }
       } catch {
-        // 실패 시 기본 목록 유지
+        // 설정을 못 읽으면 카테고리 이름 매칭은 하지 않는다
       }
 
       // 검색어와 label이 일치하는 카테고리 ID 수집 + 레거시 별칭 확장

@@ -15,18 +15,6 @@ const SCHEMA_VERSION = 2
 /** pull/save 후 동기 getter가 읽는 메모리 캐시 */
 let categoryRuntimeCache = null
 
-/** 유저페이지 매치업 생성 카테고리와 동일 (관리자 기본값) */
-const DEFAULT_ACTIVE_CATEGORIES = [
-  { id: 'eternal_quest', slug: '영원한 난제', label: '영원한 난제', pinned: false },
-  { id: 'romance', slug: '연애', label: '연애', pinned: false },
-  { id: 'relationships', slug: '인간관계', label: '인간관계', pinned: false },
-  { id: 'work_life', slug: '직장&갓생', label: '직장&갓생', pinned: false },
-  { id: 'balance_game', slug: '밸런스게임', label: '밸런스게임', pinned: false },
-  { id: 'food_gourmet', slug: '맛집&맛식', label: '맛집&맛식', pinned: false },
-  { id: 'fashion', slug: '패션', label: '패션', pinned: false },
-  { id: 'lifestyle', slug: '라이프 스타일', label: '라이프 스타일', pinned: false, iconEmoji: '🌿' },
-]
-
 const DEFAULT_BANNER = {
   text: '지금 가장 킹받는 주제는? 🔥',
   linkedCategoryId: 'realtime_ranking',
@@ -34,56 +22,43 @@ const DEFAULT_BANNER = {
 
 const LINK_OPTIONS = [
   { value: 'realtime_ranking', label: '실시간 랭킹 매치업' },
-  { value: 'eternal_quest', label: '영원한 난제' },
-  { value: 'romance', label: '연애' },
-  { value: 'relationships', label: '인간관계' },
-  { value: 'work_life', label: '직장&갓생' },
-  { value: 'balance_game', label: '밸런스게임' },
-  { value: 'food_gourmet', label: '맛집&맛식' },
-  { value: 'fashion', label: '패션' },
-  { value: 'lifestyle', label: '라이프 스타일' },
 ]
 
-const LEGACY_IDS = ['ootd', 'tanghulu', 'idol']
+/** 초창기 메뉴. 저장값이 이 목록뿐이면 화면에 올리지 않는다. */
+const EARLY_CATEGORY_IDS = ['ootd', 'tanghulu', 'idol']
 
 /** 커스텀 이모지·이미지가 없을 때 id별 표시용 (관리자 칩·홈/랭킹 LNB 공통) */
 export const DEFAULT_CATEGORY_EMOJI_BY_ID = {
   eternal_quest: '♾️',
   romance: '💕',
-  relationships: '🤝',
-  work_life: '💼',
-  balance_game: '⚖️',
-  food_gourmet: '🍜',
   fashion: '👗',
   lifestyle: '🌿',
 }
 
+function isEarlyCategoryList(categories) {
+  const ids = (categories || []).map((c) => c?.id).filter(Boolean)
+  return ids.length > 0 && ids.every((id) => EARLY_CATEGORY_IDS.includes(id))
+}
+
 function normalizeCategoryData(data) {
+  const banner = data && typeof data.banner === 'object' ? data.banner : null
   if (!data || typeof data !== 'object') {
     return {
       _schemaVersion: SCHEMA_VERSION,
-      activeCategories: JSON.parse(JSON.stringify(DEFAULT_ACTIVE_CATEGORIES)),
+      activeCategories: [],
       banner: { ...DEFAULT_BANNER },
     }
   }
-  const ids = data.activeCategories?.map((c) => c.id) || []
-  const isLegacy = ids.length <= 3 && ids.every((id) => LEGACY_IDS.includes(id))
-  if (isLegacy) {
-    return {
-      _schemaVersion: SCHEMA_VERSION,
-      activeCategories: JSON.parse(JSON.stringify(DEFAULT_ACTIVE_CATEGORIES)),
-      banner: { ...DEFAULT_BANNER, ...data.banner },
-    }
-  }
   const next = { ...data }
-  if (!Array.isArray(next.activeCategories) || next.activeCategories.length === 0) {
-    next.activeCategories = JSON.parse(JSON.stringify(DEFAULT_ACTIVE_CATEGORIES))
-  }
-  if (!next.banner || typeof next.banner !== 'object') {
-    next.banner = { ...DEFAULT_BANNER }
-  }
+  const categories = Array.isArray(next.activeCategories) ? next.activeCategories : []
+  next.activeCategories = isEarlyCategoryList(categories) ? [] : categories
+  next.banner = { ...DEFAULT_BANNER, ...(banner || {}) }
   next._schemaVersion = SCHEMA_VERSION
   return next
+}
+
+export function isCategoryConfigReady() {
+  return categoryRuntimeCache != null
 }
 
 function load() {
@@ -262,8 +237,8 @@ export function getCategoryLabelById(id) {
   return String(id)
 }
 
-/** 랭킹 모바일 탭 폴백 — 관리자 기본 활성 목록 상위 3개 id */
-export const DEFAULT_RANKING_MOBILE_TAB_IDS = DEFAULT_ACTIVE_CATEGORIES.slice(0, 3).map((c) => c.id)
+/** 랭킹 모바일 탭은 저장된 카테고리 집계로만 채운다. */
+export const DEFAULT_RANKING_MOBILE_TAB_IDS = []
 
 export function getCategoryConfig() {
   return load()

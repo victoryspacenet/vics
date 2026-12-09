@@ -29,7 +29,6 @@ import {
 import { TierBadge } from '../components/ui/TierBadge'
 import { EMPTY_TIER_RANK_INFO } from '../lib/creatorRankSnapshot'
 import { fetchMyPageListsBundle, mergeMyLedMatchups } from '../lib/myPageData'
-import { VipPromoButton } from '../components/main/VipPromoButton'
 import { VsBadge } from '../components/ui/VsBadge'
 import { MatchupThumbFrame } from '../components/ui/MatchupThumbFrame'
 import {
@@ -614,7 +613,6 @@ export function MyPage() {
           </div>
           <div className="flex items-center gap-2">
             <TierBadge profile={profile} rankInfo={tierRankSnapshot} variant="compact" />
-            <VipPromoButton />
           </div>
         </div>
         <div className="flex flex-col sm:flex-row items-center gap-6">

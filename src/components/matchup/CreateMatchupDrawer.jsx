@@ -87,19 +87,6 @@ const FEED_CARD_FRAME = 'relative w-full aspect-square overflow-hidden rounded-x
 /** ContentBox 타입 줄 — B측 플레이스홀더와 동일 높이·정렬 */
 const CONTENT_TYPE_ROW = 'flex h-9 shrink-0 items-center gap-0.5'
 
-/** 앱 캐시/다른 origin 시 폴백용 (관리자 카테고리와 동일) */
-const MATCHUP_CATEGORIES_FALLBACK = [
-  { value: '', label: '카테고리 선택' },
-  { value: 'eternal_quest', label: '영원한 난제' },
-  { value: 'romance', label: '연애' },
-  { value: 'relationships', label: '인간관계' },
-  { value: 'work_life', label: '직장&갓생' },
-  { value: 'balance_game', label: '밸런스게임' },
-  { value: 'food_gourmet', label: '맛집&맛식' },
-  { value: 'fashion', label: '패션' },
-  { value: 'lifestyle', label: '라이프 스타일' },
-]
-
 const DURATIONS = [
   { value: '24', label: '24시간' },
   { value: '48', label: '48시간' },
@@ -195,15 +182,21 @@ export function CreateMatchupDrawer({ onCreated }) {
   const [duration, setDuration] = useState('24')
   const [showGuide, setShowGuide] = useState(false)
 
+  const [categoryListTick, setCategoryListTick] = useState(0)
+  useEffect(() => {
+    const bump = () => setCategoryListTick((n) => n + 1)
+    window.addEventListener('vics_categories_changed', bump)
+    return () => window.removeEventListener('vics_categories_changed', bump)
+  }, [])
+
   const CATEGORIES = useMemo(() => {
+    void categoryListTick
     try {
       const list = getMatchupCategories()
-      const legacyIds = ['ootd', 'tanghulu', 'idol']
-      const hasLegacy = list?.slice(1).every((c) => legacyIds.includes(c.value))
-      if (list?.length > 1 && !hasLegacy) return list
+      if (Array.isArray(list) && list.length > 0) return list
     } catch {}
-    return MATCHUP_CATEGORIES_FALLBACK
-  }, [isCreateDrawerOpen, createDrawerEditMatchup?.id])
+    return [{ value: '', label: '카테고리 선택' }]
+  }, [isCreateDrawerOpen, createDrawerEditMatchup?.id, categoryListTick])
 
   // 작성자(A) 수정: 서버 행으로 폼 채우기
   useEffect(() => {

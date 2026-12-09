@@ -1,18 +1,15 @@
 import { Trophy } from 'lucide-react'
 import { getCurrentSeason, getDaysUntilSeasonEnd } from '../../lib/season'
-import { VipBillboard } from './VipBillboard'
 import { GoatRankingSection } from './GoatRankingSection'
 import { MainRankingBoard } from './MainRankingBoard'
 
 /**
- * 메인 홈 하단: VIP 전광판 · GOAT · 랭킹 보드.
+ * 메인 홈 하단: HOT 랭커 · 랭킹 보드.
  * NEW·베스트·추천 캐러셀 이후 지연 로드용 청크.
  */
 export function MainPageLowerSections() {
   return (
     <>
-      <VipBillboard />
-
       <GoatRankingSection />
 
       <section className="mt-10">

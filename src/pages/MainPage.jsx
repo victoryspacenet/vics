@@ -283,7 +283,6 @@ export function MainPage() {
       <Suspense
         fallback={
           <div className="mb-10 space-y-10" aria-hidden>
-            <div className="h-28 rounded-2xl border border-slate-200/60 bg-gradient-to-b from-slate-50/95 to-slate-100/60" />
             <div className="h-40 rounded-2xl border border-slate-200/60 bg-gradient-to-b from-slate-50/95 to-slate-100/60" />
             <div className="h-48 rounded-2xl border border-slate-200/60 bg-gradient-to-b from-slate-50/95 to-slate-100/60" />
           </div>

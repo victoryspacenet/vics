@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus, ChevronDown } from 'lucide-react'
-import { getFeedCategoryNavItems } from '../../lib/categoryAdminStorage'
+import { getFeedCategoryNavItems, isCategoryConfigReady } from '../../lib/categoryAdminStorage'
 import { cn } from '../../lib/utils'
 
 export const MATCHUPS_FEED_FILTERS = [
@@ -26,8 +26,6 @@ const LNB_ROW_OFF =
 export function readInitialMatchupsFeedCategory() {
   if (typeof window === 'undefined') return 'all'
   try {
-    const items = getFeedCategoryNavItems()
-    const ids = new Set(items.map((c) => c.id))
     const params = new URLSearchParams(window.location.search)
     const urlCat = params.get(MATCHUPS_CAT_URL_PARAM)
     let stored = ''
@@ -37,7 +35,10 @@ export function readInitialMatchupsFeedCategory() {
       void 0
     }
     const candidate = urlCat || stored
-    if (candidate && candidate !== 'all' && ids.has(candidate)) return candidate
+    if (!candidate || candidate === 'all') return 'all'
+    if (!isCategoryConfigReady()) return candidate
+    const ids = new Set(getFeedCategoryNavItems().map((c) => c.id))
+    if (ids.has(candidate)) return candidate
   } catch {
     void 0
   }

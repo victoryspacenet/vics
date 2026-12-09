@@ -27,6 +27,7 @@ import {
   MatchupsFeedLnbMobileDrawer,
 } from '../components/matchup/MatchupsFeedLnb'
 import { cn } from '../lib/utils'
+import { isCategoryConfigReady } from '../lib/categoryAdminStorage'
 import { storedCategoryValuesForFilter } from '../lib/matchupCategoryAliases'
 import { sanitizeMatchupTagToken } from '../lib/matchupTags'
 import { parseListPageParam, patchSearchParamsPage } from '../lib/listPageNav'
@@ -130,6 +131,7 @@ export function HomePage({ refreshRef }) {
   }, [category, setSearchParams])
 
   useEffect(() => {
+    if (!isCategoryConfigReady()) return
     const ids = new Set(feedCategories.map((c) => c.id))
     if (!ids.has(category)) setCategory('all')
   }, [feedCategories, category])
