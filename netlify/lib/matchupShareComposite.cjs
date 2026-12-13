@@ -3,8 +3,8 @@
  */
 const Jimp = require('jimp')
 const { getMatchupSharePhase } = require('./matchupShareCopy.cjs')
-const { renderKoreanSvgToJimp } = require('./koreanSvgRender.cjs')
-const { textToSvgPath, wrapToWidth, measureText } = require('./koreanTextPath.cjs')
+const { wrapToWidth, measureText } = require('./koreanTextPath.cjs')
+const { drawGlyphText, cssColorToInt } = require('./glyphRaster.cjs')
 
 const OUT_W = 1200
 const OUT_H = 630
@@ -19,9 +19,6 @@ const COLORS = {
   leftLabel: 0xf59e0bff,
   rightLabel: 0x10b981ff,
 }
-
-let fontWhite16 = null
-let fontWhite32 = null
 
 const VS_BADGE_R = 48
 const VS_BADGE_RING = 4
@@ -73,28 +70,6 @@ function blendPixelColor(baseColor, overlayColor, alpha) {
   )
 }
 
-/** Jimp 비트맵 폰트는 런타임에 fnt/png를 fs로 읽는다. 번들에 빠지면 throw → 폴백까지 죽는다. */
-async function getFonts() {
-  if (fontWhite16 === false) return null
-  if (!fontWhite16) {
-    try {
-      fontWhite16 = await Jimp.loadFont(Jimp.FONT_SANS_16_WHITE)
-      fontWhite32 = await Jimp.loadFont(Jimp.FONT_SANS_32_WHITE)
-    } catch (e) {
-      console.warn('[matchupShareComposite] jimp bitmap font load failed', e?.message || e)
-      fontWhite16 = false
-      return null
-    }
-  }
-  return { small: fontWhite16, large: fontWhite32 }
-}
-
-/** Jimp 비트맵 폰트는 ASCII만 있어 한글을 '???'로 찍는다. 그럴 바엔 아무것도 안 찍는다. */
-function asciiOnly(value) {
-  const t = String(value || '').replace(/[^\x20-\x7E]/g, '').trim()
-  return t.length >= 2 ? t : ''
-}
-
 function absoluteMediaUrl(raw, baseUrl) {
   if (!raw || typeof raw !== 'string') return null
   if (/^https:\/\//i.test(raw)) return raw
@@ -106,86 +81,48 @@ function absoluteMediaUrl(raw, baseUrl) {
 const LABEL_SIZE = 15
 const LABEL_H = 28
 
-/** 라벨 배지 — 글자 폭에 맞춰 알약 크기를 잡는다 */
-function labelBadgeSvgParts(label, labelBg, x, y) {
+function paintLabelBadge(image, label, labelBg, x, y) {
   const w = Math.max(72, Math.round(measureText(label, LABEL_SIZE)) + 28)
-  return {
-    width: w,
-    markup:
-      `<rect x="${x}" y="${y}" rx="7" ry="7" width="${w}" height="${LABEL_H}" fill="${labelBg}"/>\n  ` +
-      textToSvgPath({ text: label, x: x + w / 2, y: y + LABEL_H / 2, size: LABEL_SIZE }),
+  const bg = cssColorToInt(labelBg, 1)
+  for (let py = y; py < y + LABEL_H && py < image.bitmap.height; py += 1) {
+    for (let px = x; px < x + w && px < image.bitmap.width; px += 1) {
+      if (py >= 0 && px >= 0) image.setPixelColor(bg, px, py)
+    }
   }
+  drawGlyphText(image, {
+    text: label,
+    x: x + w / 2,
+    y: y + LABEL_H / 2,
+    size: LABEL_SIZE,
+    fill: '#ffffff',
+  })
+  return w
 }
 
-async function renderSvgPanelToJimp(svg) {
-  return renderKoreanSvgToJimp(svg)
-}
-
-async function renderTextSidePanel(side) {
-  const bgColor = side.bgHex || '#7c2d12'
-  const labelBg = side.labelBgHex || '#f59e0b'
+function renderTextSidePanel(side) {
+  const panel = new Jimp(HALF_W, OUT_H, side.bg)
   const fontSize = 28
-  const lines = wrapToWidth(side.text, fontSize, HALF_W - 96, 4)
+  const lines = wrapToWidth(side.text, fontSize, HALF_W - 200, 5)
   const lineHeight = 40
   const textStartY = Math.floor(OUT_H / 2 - ((Math.max(lines.length, 1) - 1) * lineHeight) / 2)
-  const textNodes = lines
-    .map((line, index) =>
-      textToSvgPath({
-        text: line,
-        x: HALF_W / 2,
-        y: textStartY + index * lineHeight,
-        size: fontSize,
-      }),
-    )
-    .filter(Boolean)
-    .join('\n  ')
-
-  const badge = labelBadgeSvgParts(side.label, labelBg, 14, 14)
-  const svg = `
-<svg xmlns="http://www.w3.org/2000/svg" width="${HALF_W}" height="${OUT_H}" viewBox="0 0 ${HALF_W} ${OUT_H}">
-  <rect width="${HALF_W}" height="${OUT_H}" fill="${bgColor}"/>
-  ${badge.markup}
-  ${textNodes}
-</svg>`
-
-  try {
-    return await renderSvgPanelToJimp(svg)
-  } catch (e) {
-    console.warn('[matchupShareComposite] text panel svg render failed', e?.message || e)
-    const panel = new Jimp(HALF_W, OUT_H, side.bg)
-    const fonts = await getFonts()
-    const text = asciiOnly(side.text).slice(0, 40)
-    if (fonts && text) {
-      panel.print(fonts.large, 16, Math.floor(OUT_H / 2) - 24, {
-        text,
-        alignmentX: Jimp.HORIZONTAL_ALIGN_CENTER,
-      }, HALF_W - 32, 120)
-    }
-    return panel
-  }
+  lines.forEach((line, index) => {
+    drawGlyphText(panel, {
+      text: line,
+      x: HALF_W / 2,
+      y: textStartY + index * lineHeight,
+      size: fontSize,
+      fill: '#ffffff',
+    })
+  })
+  paintLabelBadge(panel, side.label, side.labelBgHex || '#f59e0b', 14, 14)
+  return panel
 }
 
-async function renderLabelBadge(side) {
-  const labelBg = side.labelBgHex || '#f59e0b'
-  const badge = labelBadgeSvgParts(side.label, labelBg, 0, 0)
-  const svg = `
-<svg xmlns="http://www.w3.org/2000/svg" width="${badge.width}" height="${LABEL_H}" viewBox="0 0 ${badge.width} ${LABEL_H}">
-  ${badge.markup}
-</svg>`
-  try {
-    return await renderSvgPanelToJimp(svg)
-  } catch {
-    const fallback = new Jimp(badge.width, LABEL_H, side.labelBg)
-    const fonts = await getFonts()
-    const label = asciiOnly(side.label).slice(0, 12)
-    if (fonts && label) {
-      fallback.print(fonts.small, 0, 5, {
-        text: label,
-        alignmentX: Jimp.HORIZONTAL_ALIGN_CENTER,
-      }, badge.width, LABEL_H)
-    }
-    return fallback
-  }
+function renderLabelBadge(side) {
+  const w = Math.max(72, Math.round(measureText(side.label, LABEL_SIZE)) + 28)
+  const badge = new Jimp(w, LABEL_H, 0x00000000)
+  paintLabelBadge(badge, side.label, side.labelBgHex || '#f59e0b', 0, 0)
+  return badge
 }
 
 function resolveSide(matchup, side, baseUrl) {
@@ -215,24 +152,41 @@ function resolveSide(matchup, side, baseUrl) {
   }
 }
 
-async function renderChallengeRecruitPanel() {
-  const svg = `
-<svg xmlns="http://www.w3.org/2000/svg" width="${HALF_W}" height="${OUT_H}" viewBox="0 0 ${HALF_W} ${OUT_H}">
-  <rect width="${HALF_W}" height="${OUT_H}" fill="#022c22"/>
-  <circle cx="${HALF_W / 2}" cy="${OUT_H / 2 - 8}" r="78" fill="none" stroke="rgba(52,211,153,0.35)" stroke-width="2"/>
-  ${textToSvgPath({ text: '도전자 모집 중', x: HALF_W / 2, y: OUT_H / 2 - 6, size: 30, fill: '#6ee7b7' })}
-  <path d="M${HALF_W / 2 - 22} ${OUT_H / 2 + 60} L${HALF_W / 2 + 22} ${OUT_H / 2 + 88} M${HALF_W / 2 + 22} ${OUT_H / 2 + 60} L${HALF_W / 2 - 22} ${OUT_H / 2 + 88}" stroke="rgba(110,231,183,0.6)" stroke-width="3" stroke-linecap="round" fill="none"/>
-</svg>`
-
-  try {
-    return await renderKoreanSvgToJimp(svg)
-  } catch (e) {
-    console.warn('[matchupShareComposite] challenge panel svg render failed', e?.message || e)
-    return new Jimp(HALF_W, OUT_H, COLORS.challengeBg)
+function renderChallengeRecruitPanel() {
+  const panel = new Jimp(HALF_W, OUT_H, COLORS.challengeBg)
+  const cx = HALF_W / 2
+  const cy = OUT_H / 2 - 8
+  const ring = cssColorToInt('#34d399', 0.35)
+  for (let y = Math.floor(cy - 80); y <= Math.ceil(cy + 80); y += 1) {
+    for (let x = Math.floor(cx - 80); x <= Math.ceil(cx + 80); x += 1) {
+      if (x < 0 || y < 0 || x >= HALF_W || y >= OUT_H) continue
+      const d = Math.hypot(x - cx, y - cy)
+      if (d >= 76 && d <= 80) panel.setPixelColor(ring, x, y)
+    }
   }
+  drawGlyphText(panel, {
+    text: '도전자 모집 중',
+    x: cx,
+    y: cy - 6,
+    size: 30,
+    fill: '#6ee7b7',
+  })
+  const cross = cssColorToInt('#6ee7b7', 0.6)
+  const drawLine = (x0, y0, x1, y1) => {
+    const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0))
+    for (let i = 0; i <= steps; i += 1) {
+      const t = i / steps
+      const x = Math.round(x0 + (x1 - x0) * t)
+      const y = Math.round(y0 + (y1 - y0) * t)
+      if (x >= 0 && y >= 0 && x < HALF_W && y < OUT_H) panel.setPixelColor(cross, x, y)
+    }
+  }
+  drawLine(cx - 22, cy + 60, cx + 22, cy + 88)
+  drawLine(cx + 22, cy + 60, cx - 22, cy + 88)
+  return panel
 }
 
-async function renderSidePanel(side, fonts) {
+async function renderSidePanel(side) {
   let panel = new Jimp(HALF_W, OUT_H, side.bg)
 
   if (side.imageUrl) {
@@ -246,13 +200,13 @@ async function renderSidePanel(side, fonts) {
       panel = new Jimp(HALF_W, OUT_H, side.bg)
     }
   } else if (side.type === 'challenge') {
-    panel = await renderChallengeRecruitPanel()
+    panel = renderChallengeRecruitPanel()
     return panel
   } else if (side.type === 'text' && side.text) {
     return renderTextSidePanel(side)
   }
 
-  const labelBadge = await renderLabelBadge(side)
+  const labelBadge = renderLabelBadge(side)
   panel.composite(labelBadge, 14, 14)
   return panel
 }
@@ -321,7 +275,6 @@ async function compositeVsLogo(canvas, baseUrl) {
 }
 
 async function composeMatchupShareImage(matchup, baseUrl) {
-  const fonts = await getFonts()
   const canvas = new Jimp(OUT_W, OUT_H, 0x111827ff)
 
   const left = resolveSide(matchup, 'left', baseUrl)
@@ -339,8 +292,8 @@ async function composeMatchupShareImage(matchup, baseUrl) {
     }
   }
 
-  const leftPanel = await renderSidePanel(left, fonts)
-  const rightPanel = await renderSidePanel(right, fonts)
+  const leftPanel = await renderSidePanel(left)
+  const rightPanel = await renderSidePanel(right)
   canvas.composite(leftPanel, 0, 0)
   canvas.composite(rightPanel, HALF_W, 0)
 

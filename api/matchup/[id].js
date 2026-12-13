@@ -14,7 +14,7 @@ function getOgMeta(matchup, baseUrl, requestUrl) {
   const ogDescription = `${leftLabel}와 ${rightLabel}의 대결! VICS에서 투표해보세요`
 
   const ogImage = matchup.id
-    ? `${baseUrl.replace(/\/+$/, '')}/api/matchup-share-image?matchupId=${encodeURIComponent(matchup.id)}&v=3`
+    ? `${baseUrl.replace(/\/+$/, '')}/api/matchup-share-image?matchupId=${encodeURIComponent(matchup.id)}&v=4`
     : `${baseUrl.replace(/\/+$/, '')}/api/site-og-image`
 
   return {

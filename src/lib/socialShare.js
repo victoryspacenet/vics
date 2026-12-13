@@ -301,7 +301,7 @@ export function getMatchupShareImageUrl(matchup, _safeMediaUrlFn) {
   const origin = getPublicShareOrigin()
   if (!origin) return null
   // A|VS|B 합성 썸네일 (Netlify function)
-  return `${origin.replace(/\/+$/, '')}/api/matchup-share-image?matchupId=${encodeURIComponent(matchup.id)}&v=3`
+  return `${origin.replace(/\/+$/, '')}/api/matchup-share-image?matchupId=${encodeURIComponent(matchup.id)}&v=4`
 }
 
 /** 카카오·링크 미리보기용 공유 URL (OG 주입 — /matchup/share/:id) */
@@ -337,7 +337,7 @@ export async function warmMatchupSharePreview({ matchupId, matchup } = {}) {
     : (() => {
         const origin = getPublicShareOrigin()
         return origin
-          ? `${origin.replace(/\/+$/, '')}/api/matchup-share-image?matchupId=${encodeURIComponent(String(id))}&v=3`
+          ? `${origin.replace(/\/+$/, '')}/api/matchup-share-image?matchupId=${encodeURIComponent(String(id))}&v=4`
           : null
       })()
 
