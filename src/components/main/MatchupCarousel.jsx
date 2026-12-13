@@ -111,7 +111,7 @@ export function MatchupCarousel({ children, className, dotTone = 'emerald' }) {
           <div
             key={child.key ?? `carousel-${i}`}
             data-carousel-slide={i}
-            className="w-[calc((100%-3rem)/2)] min-w-0 shrink-0 snap-start sm:w-[min(280px,85vw)] sm:min-w-[240px]"
+            className="w-[min(280px,85vw)] min-w-[240px] shrink-0 snap-start sm:min-w-[280px]"
           >
             {child}
           </div>
