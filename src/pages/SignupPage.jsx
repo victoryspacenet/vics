@@ -17,6 +17,20 @@ import { isSignupTasteComplete, normalizeSignupTasteAnswers, SIGNUP_TASTE_QUESTI
 
 const NICKNAME_MAX = 10
 const PASSWORD_MIN = 8
+const MAX_SIGNUP_AGE_YEARS = 100
+const MIN_SIGNUP_AGE_YEARS = 10
+const BIRTHDATE_YEAR_MESSAGE = '연도를 정확히 입력해 주세요'
+
+function birthdateYearMessage(value, now = new Date()) {
+  const match = /^(\d{4})-\d{2}-\d{2}$/.exec(String(value || ''))
+  if (!match) return null
+  const year = Number(match[1])
+  if (!Number.isFinite(year)) return null
+  const currentYear = now.getFullYear()
+  if (year <= currentYear - MAX_SIGNUP_AGE_YEARS) return BIRTHDATE_YEAR_MESSAGE
+  if (year >= currentYear - MIN_SIGNUP_AGE_YEARS) return BIRTHDATE_YEAR_MESSAGE
+  return null
+}
 
 function getPasswordValidationError(pw) {
   if (!pw) return '비밀번호를 입력해주세요'
@@ -93,6 +107,7 @@ export function SignupPage() {
     const pwErr = getPasswordValidationError(form.password)
     if (pwErr) errs.password = pwErr
     if (!form.birthdate) errs.birthdate = '생년월일을 입력해주세요'
+    else if (birthdateYearMessage(form.birthdate)) errs.birthdate = BIRTHDATE_YEAR_MESSAGE
     if (!form.gender) errs.gender = '성별을 선택해주세요'
     for (const q of SIGNUP_TASTE_QUESTIONS) {
       if (!tasteAnswers[q.id]) errs[q.id] = '하나 골라 주세요'
@@ -190,10 +205,13 @@ export function SignupPage() {
     }
   }
 
+  const birthYearMessage = birthdateYearMessage(form.birthdate)
+  const birthdateMessage = birthYearMessage || errors.birthdate
   const isValid =
     form.nickname.trim() &&
     form.email.trim() &&
     form.birthdate &&
+    !birthYearMessage &&
     form.gender &&
     isSignupTasteComplete(tasteAnswers) &&
     nicknameStatus === 'available'
@@ -340,11 +358,11 @@ export function SignupPage() {
                     value={form.birthdate}
                     onChange={(e) => set('birthdate', e.target.value)}
                     max={new Date().toISOString().split('T')[0]}
-                    className={errors.birthdate ? INPUT_ERROR : INPUT_NORMAL}
+                    className={birthdateMessage ? INPUT_ERROR : INPUT_NORMAL}
                   />
-                  {errors.birthdate && (
+                  {birthdateMessage && (
                     <p className="flex items-center gap-1 text-[11px] font-bold text-rose-500 mt-1">
-                      <AlertCircle size={11} />{errors.birthdate}
+                      <AlertCircle size={11} />{birthdateMessage}
                     </p>
                   )}
                 </div>

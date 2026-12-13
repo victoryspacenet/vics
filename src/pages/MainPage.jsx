@@ -165,7 +165,7 @@ export function MainPage() {
                   className="animate-fade-in-feed-stagger"
                   style={{ '--stagger-delay': `${Math.min(i, 11) * 52}ms` }}
                 >
-                  <MainMatchupCard matchup={m} variant="new" eagerMedia={i < 2} />
+                  <MainMatchupCard matchup={m} variant="new" eagerMedia={i < 2} compactMedia={false} />
                 </div>
               ))}
         </MatchupCarousel>
@@ -211,7 +211,7 @@ export function MainPage() {
                   className="animate-fade-in-feed-stagger"
                   style={{ '--stagger-delay': `${Math.min(i, 11) * 52}ms` }}
                 >
-                  <MainMatchupCard matchup={m} variant="best" rank={i + 1} eagerMedia={i < 2} />
+                  <MainMatchupCard matchup={m} variant="best" rank={i + 1} eagerMedia={i < 2} compactMedia={false} />
                 </div>
               ))}
         </MatchupCarousel>
@@ -263,7 +263,7 @@ export function MainPage() {
                   className="animate-fade-in-feed-stagger"
                   style={{ '--stagger-delay': `${Math.min(i, 11) * 52}ms` }}
                 >
-                  <MainMatchupCard matchup={m} variant="hot" eagerMedia={i < 2} />
+                  <MainMatchupCard matchup={m} variant="hot" eagerMedia={i < 2} compactMedia={false} />
                 </div>
               ))}
         </MatchupCarousel>

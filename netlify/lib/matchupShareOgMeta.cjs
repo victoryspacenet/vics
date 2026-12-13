@@ -16,7 +16,7 @@ function getMatchupOgMeta(matchup, baseUrl, requestUrl) {
   const ogDescription = escapeMetaText(buildMatchupShareOgDescription(matchup, copy.ogDescription), 200)
 
   const ogImage = matchup?.id
-    ? `${String(baseUrl).replace(/\/+$/, '')}/api/matchup-share-image?matchupId=${encodeURIComponent(matchup.id)}`
+    ? `${String(baseUrl).replace(/\/+$/, '')}/api/matchup-share-image?matchupId=${encodeURIComponent(matchup.id)}&v=3`
     : `${String(baseUrl).replace(/\/+$/, '')}/api/site-og-image`
 
   return {

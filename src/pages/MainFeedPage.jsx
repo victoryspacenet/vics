@@ -163,7 +163,7 @@ export function MainFeedPage() {
           </p>
         )}
 
-        <div className="space-y-4">
+        <div className="space-y-2 lg:space-y-4">
           {loading ? (
             <>
               <div className="py-3">
@@ -180,7 +180,7 @@ export function MainFeedPage() {
             rows.map((m, i) => (
               <div
                 key={`${validVariant}-${page}-${m.id}`}
-                className="py-3 animate-fade-in-feed-stagger"
+                className="py-1 lg:py-3 animate-fade-in-feed-stagger"
                 style={{ '--stagger-delay': `${Math.min(i, 11) * 52}ms` }}
               >
                 <MainMatchupCard

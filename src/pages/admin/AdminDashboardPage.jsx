@@ -30,6 +30,13 @@ const STATS_BASE = [
     color: 'border-gray-300 bg-gray-100',
     statKey: 'withdrawnToday',
   },
+  {
+    label: '탈퇴 회원 (월간)',
+    value: null,
+    unit: '명',
+    color: 'border-slate-300 bg-slate-100',
+    statKey: 'withdrawnMonth',
+  },
   { label: '신규 가입', value: null, unit: '명', color: 'border-violet-200 bg-violet-50', statKey: 'newSignupsToday' },
   { label: '오늘의 투표', value: null, unit: '표', color: 'border-emerald-200 bg-emerald-50', statKey: 'votesToday' },
   { label: '월간 투표', value: null, unit: '표', color: 'border-teal-200 bg-teal-50', statKey: 'votesMonth' },
@@ -131,6 +138,7 @@ export function AdminDashboardPage() {
   const [matchupsMonth, setMatchupsMonth] = useState(null)
   const [totalMembers, setTotalMembers] = useState(null)
   const [withdrawnToday, setWithdrawnToday] = useState(null)
+  const [withdrawnMonth, setWithdrawnMonth] = useState(null)
   const [visitorStats, setVisitorStats] = useState(null)
 
   const loadMonitoring = useCallback(async () => {
@@ -189,9 +197,15 @@ export function AdminDashboardPage() {
       })
     }
 
-    const loadWithdrawnToday = () => {
-      void countWithdrawalsSince(start.toISOString()).then((n) => {
+    const loadWithdrawals = () => {
+      const now = new Date()
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+      const month = new Date(now.getFullYear(), now.getMonth(), 1)
+      void countWithdrawalsSince(today.toISOString()).then((n) => {
         if (!cancelled) setWithdrawnToday(n)
+      })
+      void countWithdrawalsSince(month.toISOString()).then((n) => {
+        if (!cancelled) setWithdrawnMonth(n)
       })
     }
 
@@ -211,12 +225,12 @@ export function AdminDashboardPage() {
     loadSignups()
     loadVotesToday()
     loadActivityStats()
-    loadWithdrawnToday()
+    loadWithdrawals()
     loadMemberStats()
     loadVisitorStats()
     const onUsers = () => {
       loadSignups()
-      loadWithdrawnToday()
+      loadWithdrawals()
       loadMemberStats()
     }
     const onVote = () => {
@@ -278,12 +292,15 @@ export function AdminDashboardPage() {
       if (s.statKey === 'withdrawnToday' && withdrawnToday != null) {
         return { ...s, value: String(withdrawnToday) }
       }
+      if (s.statKey === 'withdrawnMonth' && withdrawnMonth != null) {
+        return { ...s, value: String(withdrawnMonth) }
+      }
       if (visitorStats && s.statKey && visitorStats[s.statKey] != null) {
         return { ...s, value: String(visitorStats[s.statKey]) }
       }
       return s
     })
-  }, [monitoringTotal, newSignupsToday, votesToday, votesMonth, matchupsToday, matchupsMonth, totalMembers, withdrawnToday, visitorStats])
+  }, [monitoringTotal, newSignupsToday, votesToday, votesMonth, matchupsToday, matchupsMonth, totalMembers, withdrawnToday, withdrawnMonth, visitorStats])
 
   const closeModal = () => setConfirmModal(null)
 

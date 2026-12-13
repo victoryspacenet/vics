@@ -400,12 +400,12 @@ export function HomePage({ refreshRef }) {
           </div>
         </div>
 
-        {/* ── 피드 (모바일: 스냅·한 장면 / 웹: 컴팩트 목록 스크롤) ── */}
+        {/* ── 피드 (모바일·웹 모두 목록 스크롤. 모바일은 카드 높이를 낮춰 두 개가 보이게) ── */}
         <MatchupEngagementProvider matchupIds={feedMatchupIds}>
-          <div className="overflow-y-auto overscroll-contain max-h-[calc(100vh-16rem)] sm:max-h-[calc(100vh-14rem)] snap-y snap-mandatory lg:overflow-visible lg:max-h-none lg:snap-none pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
+          <div className="overflow-y-auto overscroll-contain max-h-[calc(100vh-16rem)] sm:max-h-[calc(100vh-14rem)] lg:overflow-visible lg:max-h-none pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
             {loading
               ? Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="snap-center snap-always py-3 lg:snap-align-none lg:py-2">
+                  <div key={i} className="py-1.5 lg:py-2">
                     <div className="w-full max-w-full lg:max-w-2xl mx-auto">
                       <FeedCardSkeleton />
                     </div>
@@ -415,7 +415,7 @@ export function HomePage({ refreshRef }) {
               ? data.map((m, i) => (
                   <div
                     key={m.id}
-                    className="snap-center snap-always py-3 lg:snap-align-none lg:py-2.5 min-h-[min(72vh,400px)] lg:min-h-0 flex items-center justify-center w-full animate-fade-in-feed-stagger"
+                    className="py-1.5 lg:py-2.5 w-full animate-fade-in-feed-stagger"
                     style={{ '--stagger-delay': `${Math.min(i, 11) * 52}ms` }}
                   >
                     <div className="w-full max-w-full lg:max-w-2xl mx-auto">
@@ -566,8 +566,8 @@ function FeedCardSkeleton() {
         <div className="flex-1 h-4 bg-fuchsia-100/60 rounded" />
       </div>
       <div className="grid grid-cols-2 gap-2 lg:gap-3 lg:max-w-xl lg:mx-auto w-full">
-        <div className="aspect-square bg-fuchsia-100/60 rounded-xl" />
-        <div className="aspect-square bg-violet-100/60 rounded-xl" />
+        <div className="aspect-[5/3] lg:aspect-square bg-fuchsia-100/60 rounded-xl" />
+        <div className="aspect-[5/3] lg:aspect-square bg-violet-100/60 rounded-xl" />
       </div>
       <div className="flex items-center justify-between pt-1">
         <div className="w-24 h-4 bg-fuchsia-100/60 rounded" />

@@ -1110,16 +1110,16 @@ export function MatchupDetailPage() {
               <span className="text-lg">📣</span>
               <span className="text-sm font-black text-emerald-300 tracking-wide">도전자를 모집해 보세요!</span>
             </div>
-            <p className="text-[11px] text-teal-300/80 leading-relaxed mb-3">
-              아직 도전자가 없어요. 링크를 공유하면 다른 유저가<br/>
-              <span className="font-bold text-emerald-300">⚔️ 도전자(B)로 참여</span>해 매치업을 완성할 수 있어요.
+            <p className="text-[12px] text-teal-300/80 leading-none mb-3.5">
+              링크를 공유해 <span className="font-bold text-emerald-300">⚔️ 도전자(B)</span>를 모아 보세요.
             </p>
             <button
               type="button"
               onClick={() => setShowRecruitShareModal(true)}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-white text-xs font-black shadow-[0_4px_14px_-4px_rgba(16,185,129,0.55)] hover:from-emerald-400 hover:to-cyan-400 transition-all hover:scale-[1.01] active:scale-[0.99]"
+              className="w-full flex items-center justify-center gap-2.5 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-white text-base font-black tracking-wide shadow-[0_8px_24px_-6px_rgba(16,185,129,0.7)] hover:from-emerald-400 hover:to-cyan-400 transition-all hover:scale-[1.01] active:scale-[0.99]"
             >
-              🔗 링크 공유하기
+              <span className="text-xl leading-none" aria-hidden>🔗</span>
+              링크 공유하기
             </button>
           </div>
         </div>
@@ -1739,25 +1739,44 @@ export function MatchupDetailPage() {
                 <a href="#comments" className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-violet-600/85 bg-violet-50/60 hover:bg-violet-100/70 transition-colors">
                   💬 {commentCountDisplay}
                 </a>
-                <span className="text-xs text-gray-400 font-medium">친구들에게 공유하기</span>
-                {SNS_LIST.map((sns) => (
-                  <button
-                    key={sns.id}
-                    onClick={() => handleSnsShare(sns.id)}
-                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all hover:scale-105 active:scale-95 ${sns.color}`}
-                  >
-                    {sns.icon}
-                    {sns.label}
-                  </button>
-                ))}
-                <button
-                  onClick={handleCopyLink}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold bg-white/70 border border-violet-200/40 text-violet-800/90 hover:bg-violet-50 transition-colors"
-                >
-                  {linkCopied
-                    ? <><Check size={14} className="text-green-500" /><span className="text-green-600">복사됨</span></>
-                    : <><Link2 size={14} /><span>링크 복사</span></>}
-                </button>
+                <span className="inline-flex items-center px-3 py-1.5 rounded-xl text-sm font-black text-white bg-gradient-to-r from-fuchsia-600 via-pink-500 to-rose-500 shadow-[0_4px_14px_-4px_rgba(219,39,119,0.85)]">친구들에게 공유하기</span>
+                <div className="flex flex-col items-start gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {SNS_LIST.filter((sns) => sns.id !== 'instagram').map((sns) => (
+                      <button
+                        key={sns.id}
+                        type="button"
+                        onClick={() => handleSnsShare(sns.id)}
+                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all hover:scale-105 active:scale-95 lg:gap-2.5 lg:px-4 lg:py-2.5 lg:text-sm lg:[&_svg]:h-5 lg:[&_svg]:w-5 ${sns.color}`}
+                      >
+                        {sns.icon}
+                        {sns.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {SNS_LIST.filter((sns) => sns.id === 'instagram').map((sns) => (
+                      <button
+                        key={sns.id}
+                        type="button"
+                        onClick={() => handleSnsShare(sns.id)}
+                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all hover:scale-105 active:scale-95 lg:gap-2.5 lg:px-4 lg:py-2.5 lg:text-sm lg:[&_svg]:h-5 lg:[&_svg]:w-5 ${sns.color}`}
+                      >
+                        {sns.icon}
+                        {sns.label}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={handleCopyLink}
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold bg-white/70 border border-violet-200/40 text-violet-800/90 hover:bg-violet-50 transition-colors lg:gap-2.5 lg:px-4 lg:py-2.5 lg:text-sm lg:[&_svg]:h-5 lg:[&_svg]:w-5"
+                    >
+                      {linkCopied
+                        ? <><Check size={14} className="text-green-500" /><span className="text-green-600">복사됨</span></>
+                        : <><Link2 size={14} /><span>링크 복사</span></>}
+                    </button>
+                  </div>
+                </div>
               </div>
             </footer>
           </>
@@ -2640,22 +2659,23 @@ function VoteResultModal({ matchup, votedSide, leftPct, rightPct, userNickname, 
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center transition-all duration-300 ${
-        visible ? 'bg-black/60 backdrop-blur-sm' : 'bg-transparent pointer-events-none'
+      className={`fixed inset-0 z-50 flex items-center justify-center p-5 transition-all duration-300 ${
+        visible ? 'bg-black/50' : 'bg-transparent pointer-events-none'
       }`}
       onClick={(e) => e.target === e.currentTarget && handleClose()}
     >
       <div
-        className={`w-full sm:max-w-sm bg-gradient-to-b from-violet-50/95 via-white to-fuchsia-50/40 border-t border-x border-violet-200/30 sm:border sm:rounded-3xl rounded-t-3xl shadow-2xl overflow-hidden transition-all duration-300 ease-out flex flex-col max-h-[95dvh] ${
-          visible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
+        className={`w-full max-w-sm bg-gradient-to-b from-violet-50/95 via-white to-fuchsia-50/40 border border-violet-200/40 rounded-3xl shadow-2xl overflow-hidden transition-all duration-300 ease-out flex flex-col max-h-[72dvh] ${
+          visible ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-3 opacity-0 scale-95'
         }`}
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* ── 핸들 + 닫기 ── */}
-        <div className="relative flex items-center justify-center pt-4 pb-2 shrink-0">
-          <div className="w-10 h-1 bg-violet-200/80 rounded-full sm:hidden" />
+        <div className="relative flex items-center justify-end px-3 pt-3 pb-1 shrink-0">
           <button
+            type="button"
             onClick={handleClose}
-            className="absolute right-4 top-3 p-1.5 rounded-full hover:bg-violet-100 text-violet-400 transition-colors"
+            className="p-1.5 rounded-full hover:bg-violet-100 text-violet-400 transition-colors"
+            aria-label="닫기"
           >
             <X size={15} />
           </button>

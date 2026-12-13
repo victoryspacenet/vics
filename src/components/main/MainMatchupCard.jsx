@@ -134,7 +134,7 @@ const VARIANT_CARD = {
     'border-emerald-300/65 ring-1 ring-teal-200/45 shadow-[0_6px_28px_-6px_rgba(20,184,166,0.22)] bg-gradient-to-br from-white via-emerald-50/55 to-cyan-100/42 hover:border-emerald-400/65 hover:shadow-[0_8px_32px_-6px_rgba(20,184,166,0.36)] hover:via-emerald-50/70 hover:-translate-y-0.5',
 }
 
-export function MainMatchupCard({ matchup: m, variant, rank, eagerMedia = false }) {
+export function MainMatchupCard({ matchup: m, variant, rank, eagerMedia = false, compactMedia = true }) {
   const { showToast } = useUIStore()
   const [viewerMedia, setViewerMedia] = useState(null)
   const isDemo = isFeedDemoMatchupId(m.id)
@@ -191,13 +191,13 @@ export function MainMatchupCard({ matchup: m, variant, rank, eagerMedia = false 
           aria-hidden
         />
       )}
-      <div className="relative z-[6] p-4">
+      <div className={cn('relative z-[6]', compactMedia ? 'p-3 lg:p-4' : 'p-4')}>
         <Link
           to={detailTo}
           onClick={handleDetailNav}
           className="group -m-1 block rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 focus-visible:ring-offset-1"
         >
-          <div className="flex items-start justify-between gap-2 mb-3">
+          <div className={cn('flex items-start justify-between gap-2', compactMedia ? 'mb-2 lg:mb-3' : 'mb-3')}>
             <div className={`flex min-w-0 flex-1 flex-wrap items-center gap-2 ${variant === 'best' || variant === 'hot' ? 'pr-14' : ''}`}>
               {variant === 'best' && <span className="shrink-0 text-base">🔥</span>}
               {variant === 'hot' && <span className="shrink-0 text-base">✨</span>}
@@ -213,7 +213,7 @@ export function MainMatchupCard({ matchup: m, variant, rank, eagerMedia = false 
         </Link>
 
         <MatchupFeedParticipants
-          className="mb-3"
+          className={compactMedia ? 'mb-2 lg:mb-3' : 'mb-3'}
           leftProfile={creator}
           rightProfile={m.right_profiles}
           leftRankInfo={m._creatorRankInfo}
@@ -233,7 +233,7 @@ export function MainMatchupCard({ matchup: m, variant, rank, eagerMedia = false 
         )}
 
         <div className="relative grid grid-cols-2 gap-2">
-          <MatchupThumbFrame side="left" className="aspect-square w-full min-h-0">
+          <MatchupThumbFrame side="left" className={compactMedia ? 'aspect-[5/3] w-full min-h-0 lg:aspect-square' : 'aspect-square w-full min-h-0'}>
             <MatchupMediaOpenButton
               media={matchupSideToMedia(m, 'left')}
               onOpen={setViewerMedia}
@@ -245,7 +245,7 @@ export function MainMatchupCard({ matchup: m, variant, rank, eagerMedia = false 
           <div className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2">
             <VsBadge size="sm" />
           </div>
-          <MatchupThumbFrame side="right" className="aspect-square w-full min-h-0">
+          <MatchupThumbFrame side="right" className={compactMedia ? 'aspect-[5/3] w-full min-h-0 lg:aspect-square' : 'aspect-square w-full min-h-0'}>
             {showNewRightPlaceholder ? (
               <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-emerald-950/80 via-teal-950/70 to-cyan-950/75">
                 <span className="text-xl">⚔️</span>
@@ -267,7 +267,10 @@ export function MainMatchupCard({ matchup: m, variant, rank, eagerMedia = false 
         <Link
           to={detailTo}
           onClick={handleDetailNav}
-          className="-m-1 mt-3 block rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 focus-visible:ring-offset-1"
+          className={cn(
+            '-m-1 block rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 focus-visible:ring-offset-1',
+            compactMedia ? 'mt-2 lg:mt-3' : 'mt-3',
+          )}
         >
         <div className={`flex items-center ${variant === 'new' ? 'justify-end' : 'justify-between'}`}>
           {variant !== 'new' && (

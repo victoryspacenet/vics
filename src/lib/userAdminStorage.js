@@ -859,7 +859,7 @@ export async function countMatchupsCreatedSince(isoStart) {
   }
 }
 
-/** 오늘 00:00 이후 탈퇴 수 (대시보드 등) — RPC (account_withdrawal_cooldowns RLS) */
+/** 기준 시각 이후 탈퇴 수 (대시보드 오늘·월간) — RPC (account_withdrawal_cooldowns RLS) */
 export async function countWithdrawalsSince(isoStart) {
   try {
     const { data, error } = await supabase.rpc('count_admin_withdrawals_since', {

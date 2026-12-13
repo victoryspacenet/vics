@@ -71,10 +71,21 @@ export function copyToClipboard(text) {
   const value = String(text ?? '')
   if (!value) return Promise.reject(new Error('empty clipboard text'))
 
-  if (navigator.clipboard?.writeText) {
-    return navigator.clipboard.writeText(value).catch(() => copyToClipboardFallback(value))
+  const writeText = () => {
+    if (!navigator.clipboard?.writeText || !window.isSecureContext) {
+      return Promise.reject(new Error('clipboard api unavailable'))
+    }
+    return navigator.clipboard.writeText(value)
   }
-  return copyToClipboardFallback(value)
+
+  // 모바일·인앱 브라우저의 writeText는 성공해도 긴 문자열 앞부분을 버리는 경우가 있다.
+  // 화면 안에 두고 전체를 선택하는 경로를 먼저 쓴다.
+  const isMobile = typeof navigator !== 'undefined'
+    && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')
+  if (isMobile) {
+    return copyToClipboardFallback(value).catch(() => writeText())
+  }
+  return writeText().catch(() => copyToClipboardFallback(value))
 }
 
 /** PNG blob을 클립보드에 복사 (카카오톡 등 이미지 붙여넣기 공유용) */
@@ -98,13 +109,57 @@ export async function copyImageToClipboard(blob) {
 function copyToClipboardFallback(text) {
   const el = document.createElement('textarea')
   el.value = text
-  el.setAttribute('readonly', '')
-  el.style.position = 'fixed'
-  el.style.left = '-9999px'
+  // readonly·화면 밖(-9999px)이면 iOS/인앱 WebView가 마지막 줄(주소 뒷부분)만 선택한다.
+  el.readOnly = false
+  el.setAttribute('aria-hidden', 'true')
+  el.style.cssText = [
+    'position:fixed',
+    'top:0',
+    'left:0',
+    'width:2400px',
+    'height:2400px',
+    'padding:0',
+    'margin:0',
+    'border:none',
+    'outline:none',
+    'box-shadow:none',
+    'background:transparent',
+    'font-size:16px',
+    'line-height:1.4',
+    'opacity:0',
+    'pointer-events:none',
+    'white-space:pre',
+    'overflow:hidden',
+  ].join(';')
   document.body.appendChild(el)
+
+  const selection = document.getSelection()
+  const previous = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null
+  el.focus({ preventScroll: true })
   el.select()
-  el.setSelectionRange(0, text.length)
-  const ok = document.execCommand('copy')
+  try {
+    el.setSelectionRange(0, el.value.length)
+  } catch {
+    /* 일부 구형 WebView */
+  }
+  if (el.selectionStart !== 0 || el.selectionEnd !== el.value.length) {
+    el.setSelectionRange(0, el.value.length)
+  }
+
+  let ok = false
+  try {
+    ok = document.execCommand('copy')
+  } catch {
+    ok = false
+  }
   document.body.removeChild(el)
+  try {
+    if (previous && selection) {
+      selection.removeAllRanges()
+      selection.addRange(previous)
+    }
+  } catch {
+    /* 이전 선택은 복원하지 않아도 복사 결과와는 무관하다 */
+  }
   return ok ? Promise.resolve() : Promise.reject(new Error('clipboard fallback failed'))
 }

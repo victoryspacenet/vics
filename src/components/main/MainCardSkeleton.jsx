@@ -19,8 +19,8 @@ export function MainCardSkeleton({ compact, staticLcp = false }) {
     >
       <div className={cn('mb-3 h-4 w-3/4 rounded', bar)} />
       <div className="grid grid-cols-2 gap-2">
-        <div className={cn('aspect-square rounded-xl', tile)} />
-        <div className={cn('aspect-square rounded-xl', tile)} />
+        <div className={cn('rounded-xl', compact ? 'aspect-square' : 'aspect-[5/3] lg:aspect-square', tile)} />
+        <div className={cn('rounded-xl', compact ? 'aspect-square' : 'aspect-[5/3] lg:aspect-square', tile)} />
       </div>
       <div className={cn('mt-3 h-3 w-20 rounded', bar)} />
     </div>

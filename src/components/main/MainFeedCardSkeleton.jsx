@@ -36,8 +36,8 @@ export function MainFeedCardSkeleton({ variant = 'best', staticLcp = false, clas
           <div className={cn('h-3 w-28 rounded', block)} />
         </div>
         <div className={cn('relative grid grid-cols-2 gap-2', pulse)}>
-          <div className={cn('aspect-square w-full rounded-xl', block)} />
-          <div className={cn('aspect-square w-full rounded-xl', block)} />
+          <div className={cn('aspect-[5/3] w-full rounded-xl lg:aspect-square', block)} />
+          <div className={cn('aspect-[5/3] w-full rounded-xl lg:aspect-square', block)} />
           <div
             className={cn(
               'pointer-events-none absolute left-1/2 top-1/2 z-10 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full',

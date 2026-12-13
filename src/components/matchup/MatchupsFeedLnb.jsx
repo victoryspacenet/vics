@@ -16,12 +16,12 @@ export const MATCHUPS_TAG_URL_PARAM = 'tag'
 export const VALID_MATCHUPS_FEED_FILTERS = ['active', 'completed', 'mine']
 
 export const MATCHUPS_FEED_LNB_SHELL_CLASS =
-  'rounded-2xl border border-fuchsia-100/70 bg-gradient-to-b from-white via-fuchsia-50/30 to-pink-50/20 shadow-[0_4px_24px_-8px_rgba(217,70,239,0.12)]'
+  'rounded-2xl border border-fuchsia-200/80 bg-gradient-to-b from-fuchsia-50 via-white to-pink-50/70 shadow-[0_8px_28px_-10px_rgba(192,38,211,0.28)]'
 
 const LNB_ROW_ON =
-  'bg-gradient-to-r from-pink-500 via-fuchsia-500 to-violet-500 text-white font-black shadow-[0_4px_14px_-2px_rgba(168,85,247,0.4)] ring-1 ring-white/30'
+  'bg-gradient-to-r from-pink-500 via-fuchsia-500 to-violet-500 text-white font-black shadow-[0_6px_16px_-4px_rgba(168,85,247,0.55)] border border-transparent ring-1 ring-white/40'
 const LNB_ROW_OFF =
-  'text-fuchsia-800/80 hover:text-fuchsia-900 hover:bg-fuchsia-50/80 hover:shadow-sm'
+  'bg-white text-fuchsia-950 font-bold border border-fuchsia-200 shadow-[0_2px_8px_-3px_rgba(168,85,247,0.4)] hover:border-fuchsia-400 hover:bg-fuchsia-50 hover:shadow-md'
 
 export function readInitialMatchupsFeedCategory() {
   if (typeof window === 'undefined') return 'all'
@@ -104,52 +104,49 @@ export function MatchupsFeedLnbContent({
 }) {
   return (
     <div className="space-y-1">
-      <div className="px-3 py-2 mb-1">
-        <p className="text-[10px] font-black bg-gradient-to-r from-fuchsia-500 to-violet-500 bg-clip-text text-transparent uppercase tracking-widest">
+      <div className="px-1 pt-0.5 pb-2">
+        <p className="text-sm font-black text-fuchsia-950">
           🌐 카테고리
         </p>
       </div>
-      {feedCategories.map((c) => (
-        <button
-          key={c.id}
-          type="button"
-          onClick={() => onCategoryChange(c.id)}
-          className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-all ${
-            category === c.id ? LNB_ROW_ON : LNB_ROW_OFF
-          }`}
-          style={
-            c.id !== 'all' && c.pointColor && category !== c.id
-              ? { borderLeft: `3px solid ${c.pointColor}` }
-              : undefined
-          }
-        >
-          {c.id === 'all' && c.icon ? <span>{c.icon}</span> : null}
-          {c.id !== 'all' && c.iconImageUrl ? (
-            <img src={c.iconImageUrl} alt="" className="h-5 w-5 shrink-0 rounded object-cover" />
-          ) : null}
-          {c.id !== 'all' && !c.iconImageUrl && c.icon ? (
-            <span className="shrink-0 text-base leading-none">{c.icon}</span>
-          ) : null}
-          <span className="min-w-0 truncate">{c.label}</span>
-        </button>
-      ))}
-      <div className="pt-4 mt-4 border-t border-pink-100/60">
-        <p className="px-3 py-2 text-[10px] font-black bg-gradient-to-r from-pink-500 to-rose-500 bg-clip-text text-transparent uppercase tracking-widest">
-          📍 필터
-        </p>
-        {MATCHUPS_FEED_FILTERS.map((f) => (
+      <div className="space-y-2">
+        {feedCategories.map((c) => (
           <button
-            key={f.id}
+            key={c.id}
             type="button"
-            onClick={() => onFilterChange(f.id)}
-            disabled={f.id === 'mine' && !user}
-            className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-all disabled:opacity-50 ${
-              filter === f.id ? LNB_ROW_ON : LNB_ROW_OFF
+            onClick={() => onCategoryChange(c.id)}
+            className={`w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-2xl text-[15px] leading-tight transition-all ${
+              category === c.id ? LNB_ROW_ON : LNB_ROW_OFF
             }`}
           >
-            {f.label}
+            {c.id !== 'all' && c.iconImageUrl ? (
+              <img src={c.iconImageUrl} alt="" className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-fuchsia-100" />
+            ) : c.icon ? (
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center text-xl leading-none">{c.icon}</span>
+            ) : null}
+            <span className="min-w-0 truncate">{c.label}</span>
           </button>
         ))}
+      </div>
+      <div className="pt-4 mt-4 border-t border-fuchsia-200/70">
+        <p className="px-1 py-2 text-sm font-black text-fuchsia-950">
+          📍 필터
+        </p>
+        <div className="space-y-2">
+          {MATCHUPS_FEED_FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => onFilterChange(f.id)}
+              disabled={f.id === 'mine' && !user}
+              className={`w-full flex items-center gap-2.5 px-3 py-3 rounded-2xl text-[15px] leading-tight transition-all disabled:opacity-50 ${
+                filter === f.id ? LNB_ROW_ON : LNB_ROW_OFF
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="pt-4">
         <button
@@ -190,7 +187,7 @@ export function MatchupsFeedLnbMobileTrigger({
       type="button"
       onClick={onOpen}
       className={cn(
-        'flex items-center gap-1.5 px-3 py-2 rounded-xl border border-fuchsia-200/60 bg-gradient-to-br from-white to-fuchsia-50/80 text-xs font-bold text-fuchsia-800/85 shadow-sm',
+        'flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border-2 border-fuchsia-300 bg-white text-sm font-black text-fuchsia-950 shadow-md',
         className,
       )}
     >

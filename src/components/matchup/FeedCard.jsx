@@ -335,7 +335,7 @@ export function FeedCard({
               media={matchupSideToMedia(matchup, 'right')}
             />
           ) : (
-            <div className="relative z-0 aspect-square rounded-xl overflow-hidden border border-dashed border-emerald-400/35 bg-gradient-to-br from-emerald-950/85 via-teal-950/75 to-cyan-950/80 flex flex-col items-center justify-center gap-1.5">
+            <div className="relative z-0 aspect-[5/3] lg:aspect-square rounded-xl overflow-hidden border border-dashed border-emerald-400/35 bg-gradient-to-br from-emerald-950/85 via-teal-950/75 to-cyan-950/80 flex flex-col items-center justify-center gap-1.5">
               <span className="text-2xl">⚔️</span>
               <span className="text-[10px] font-black text-emerald-300 tracking-wide text-center leading-tight">도전자 모집 중</span>
               <span className="text-[9px] font-semibold text-teal-400/80 text-center">먼저 도전해보세요!</span>
@@ -457,7 +457,7 @@ function ThumbnailCell({
       : 'ring-[2.5px] ring-sky-500 shadow-[0_0_18px_rgba(14,165,233,0.35)]'
   return (
     <div
-      className={`relative z-0 aspect-square w-full transition-all duration-200 rounded-xl ${
+      className={`relative z-0 aspect-[5/3] lg:aspect-square w-full transition-all duration-200 rounded-xl ${
         voted ? ring : ''
       }`}
     >

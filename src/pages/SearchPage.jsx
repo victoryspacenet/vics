@@ -243,7 +243,7 @@ export function SearchPage() {
       )}
 
       {/* ── 결과 목록 ── */}
-      <div className="space-y-4">
+      <div className="space-y-2 lg:space-y-4">
         {loading
           ? Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="py-3"><MainCardSkeleton /></div>
@@ -252,7 +252,7 @@ export function SearchPage() {
           ? results.map((m, i) => (
               <div
                 key={`${m.id}-${page}`}
-                className="py-3 animate-fade-in-feed-stagger"
+                className="py-1 lg:py-3 animate-fade-in-feed-stagger"
                 style={{ '--stagger-delay': `${Math.min(i, 11) * 40}ms` }}
               >
                 <MainMatchupCard matchup={m} variant="hot" />

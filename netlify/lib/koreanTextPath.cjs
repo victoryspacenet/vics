@@ -8,17 +8,60 @@
 const fs = require('fs')
 const path = require('path')
 
-const FONT_FILE = path.join(__dirname, '../fonts/noto-sans-kr-700.ttf')
+const FONT_NAME = 'noto-sans-kr-700.ttf'
 
 let cachedFont = null
 let loadFailed = false
+let resolvedFontFile = null
+
+/**
+ * 로컬에서는 이 파일 기준 `../fonts`가 맞다.
+ * Netlify는 함수를 한 파일로 묶으면서 `__dirname`이 람다 루트가 되고,
+ * included_files 폰트는 `netlify/fonts`에 놓인다. 그 경로를 같이 찾는다.
+ */
+function fontCandidates() {
+  const starts = [__dirname, typeof process.cwd === 'function' ? process.cwd() : '', '/var/task'].filter(Boolean)
+  const found = []
+  for (const start of starts) {
+    let dir = start
+    for (let i = 0; i < 6 && dir; i += 1) {
+      found.push(path.join(dir, 'fonts', FONT_NAME))
+      found.push(path.join(dir, 'netlify', 'fonts', FONT_NAME))
+      const parent = path.dirname(dir)
+      if (parent === dir) break
+      dir = parent
+    }
+  }
+  return [...new Set(found)]
+}
+
+function resolveFontFile() {
+  if (resolvedFontFile) return resolvedFontFile
+  for (const candidate of fontCandidates()) {
+    try {
+      if (fs.existsSync(candidate)) {
+        resolvedFontFile = candidate
+        return candidate
+      }
+    } catch {
+      /* 권한 없는 경로는 건너뛴다 */
+    }
+  }
+  return null
+}
 
 function getFont() {
   if (cachedFont) return cachedFont
   if (loadFailed) return null
+  const fontFile = resolveFontFile()
+  if (!fontFile) {
+    console.warn('[koreanTextPath] font file missing', fontCandidates())
+    loadFailed = true
+    return null
+  }
   try {
     const opentype = require('opentype.js')
-    const buf = fs.readFileSync(FONT_FILE)
+    const buf = fs.readFileSync(fontFile)
     cachedFont = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength))
     return cachedFont
   } catch (e) {

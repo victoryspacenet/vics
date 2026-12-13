@@ -149,6 +149,30 @@ function getPublicShareOrigin() {
   return ''
 }
 
+const FALLBACK_PUBLIC_ORIGIN = 'https://www.victoryspace.net'
+
+function stripInvisibleChars(value) {
+  return String(value || '').replace(/[\u200B-\u200D\uFEFF\u2060]/g, '')
+}
+
+/** 붙여넣기용 주소 — 줄바꿈·보이지 않는 문자를 빼고, 한 줄의 절대 URL로 맞춘다 */
+export function ensureShareableUrl(url) {
+  const cleaned = stripInvisibleChars(url).replace(/[\r\n\t]/g, '').trim()
+  if (!cleaned) return ''
+  if (/^https:\/\//i.test(cleaned)) return cleaned
+  if (/^http:\/\//i.test(cleaned)) {
+    try {
+      const host = new URL(cleaned).hostname
+      if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local')) return cleaned
+    } catch {
+      /* 상대 경로로 취급 */
+    }
+    return cleaned.replace(/^http:/i, 'https:')
+  }
+  const origin = (getPublicShareOrigin() || FALLBACK_PUBLIC_ORIGIN).replace(/\/+$/, '')
+  return `${origin}${cleaned.startsWith('/') ? cleaned : `/${cleaned}`}`
+}
+
 /** 공유 링크 — VITE_SITE_ORIGIN 기준 운영 URL */
 export function resolvePublicShareUrl(url) {
   if (!url || typeof window === 'undefined') return url || ''
@@ -277,7 +301,7 @@ export function getMatchupShareImageUrl(matchup, _safeMediaUrlFn) {
   const origin = getPublicShareOrigin()
   if (!origin) return null
   // A|VS|B 합성 썸네일 (Netlify function)
-  return `${origin.replace(/\/+$/, '')}/api/matchup-share-image?matchupId=${encodeURIComponent(matchup.id)}`
+  return `${origin.replace(/\/+$/, '')}/api/matchup-share-image?matchupId=${encodeURIComponent(matchup.id)}&v=3`
 }
 
 /** 카카오·링크 미리보기용 공유 URL (OG 주입 — /matchup/share/:id) */
@@ -285,10 +309,10 @@ export function getMatchupSharePageUrl(matchupId) {
   if (!matchupId) return ''
   const id = encodeURIComponent(String(matchupId))
   if (typeof window === 'undefined') {
-    const site = getPublicShareOrigin() || 'https://www.victoryspace.net'
-    return `${site.replace(/\/+$/, '')}/matchup/share/${id}`
+    const site = getPublicShareOrigin() || FALLBACK_PUBLIC_ORIGIN
+    return ensureShareableUrl(`${site.replace(/\/+$/, '')}/matchup/share/${id}`)
   }
-  return resolvePublicShareUrl(`${window.location.origin}/matchup/share/${id}`)
+  return ensureShareableUrl(resolvePublicShareUrl(`${window.location.origin}/matchup/share/${id}`))
 }
 
 /** 매치업 상세 페이지 URL (앱 내 이동·북마크) */
@@ -313,7 +337,7 @@ export async function warmMatchupSharePreview({ matchupId, matchup } = {}) {
     : (() => {
         const origin = getPublicShareOrigin()
         return origin
-          ? `${origin.replace(/\/+$/, '')}/api/matchup-share-image?matchupId=${encodeURIComponent(String(id))}`
+          ? `${origin.replace(/\/+$/, '')}/api/matchup-share-image?matchupId=${encodeURIComponent(String(id))}&v=3`
           : null
       })()
 
@@ -353,22 +377,34 @@ async function resolveMatchupForShare(matchupId, matchup) {
 
 /** @param {{ matchupId: string, matchup?: object, showToast?: (msg: string, type?: string) => void }} opts */
 export async function copyMatchupShareLink({ matchupId, matchup, showToast }) {
-  const url = getMatchupSharePageUrl(matchupId)
-  if (!url) {
+  const url = ensureShareableUrl(getMatchupSharePageUrl(matchupId))
+  if (!url || !/^https?:\/\//i.test(url)) {
+    showToast?.('공유 링크를 만들 수 없어요', 'error')
+    return false
+  }
+  // 복사보다 미리보기 요청을 먼저 기다리면 모바일에서 사용자 제스처가 끊기고
+  // 클립보드에 주소 뒷부분만 남는다. 주소가 들어 있는 글을 먼저 복사한다.
+  const hasShareFields =
+    matchup &&
+    (matchup.left_type != null ||
+      matchup.title ||
+      matchup.left_text ||
+      matchup.right_type != null)
+  const resolved = hasShareFields ? matchup : await resolveMatchupForShare(matchupId, matchup)
+  const clipText = buildMatchupShareClipText({ matchup: resolved, url })
+  if (!clipText.includes(url)) {
     showToast?.('공유 링크를 만들 수 없어요', 'error')
     return false
   }
   try {
-    const resolved = await resolveMatchupForShare(matchupId, matchup)
-    await warmMatchupSharePreview({ matchupId, matchup: resolved })
-    const clipText = buildMatchupShareClipText({ matchup: resolved, url })
     await copyToClipboard(clipText)
-    showToast?.(SHARE_CLIP_KAKAO_MATCHUP_TOAST, 'success')
-    return true
   } catch {
     showToast?.('복사에 실패했어요. 주소창의 링크를 직접 복사해 주세요', 'error')
     return false
   }
+  showToast?.(SHARE_CLIP_KAKAO_MATCHUP_TOAST, 'success')
+  void warmMatchupSharePreview({ matchupId, matchup: resolved })
+  return true
 }
 
 function resolveHttpsShareImageUrl(imageUrl) {

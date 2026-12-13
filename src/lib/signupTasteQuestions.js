@@ -4,25 +4,25 @@
 
 export const SIGNUP_TASTE_QUESTIONS = [
   {
-    id: 'personality_type',
-    emoji: '✨',
-    title: '매치업에서 나는?',
-    subtitle: '투표할 때 나와 가장 가까운 스타일이에요',
-    options: [
-      { id: 'trendsetter', label: '트렌드세터', emoji: '🔮', hint: '흐름 읽기' },
-      { id: 'mainstream', label: '대중적인 입맛', emoji: '🌊', hint: '공감형' },
-      { id: 'unique', label: '독특한 개성파', emoji: '🎨', hint: '개성형' },
-    ],
-  },
-  {
     id: 'matchup_role',
     emoji: '🎯',
-    title: '매치업에서 나는2?',
+    title: '매치업에서 나는?',
     subtitle: 'VictorySpace에서 주로 하고 싶은 역할',
     options: [
       { id: 'voter', label: '투표하는 사람', emoji: '🗳️', hint: '참여형' },
       { id: 'creator', label: '업로드하는 사람', emoji: '📤', hint: '제작형' },
       { id: 'sharer', label: '공유하는 사람', emoji: '🔗', hint: '확산형' },
+    ],
+  },
+  {
+    id: 'personality_type',
+    emoji: '✨',
+    title: '투표에서 나는?',
+    subtitle: '투표할 때 나와 가장 가까운 스타일이에요',
+    options: [
+      { id: 'trendsetter', label: '트렌드세터', emoji: '🔮', hint: '흐름 읽기' },
+      { id: 'mainstream', label: '대중적인 입맛', emoji: '🌊', hint: '공감형' },
+      { id: 'unique', label: '독특한 개성파', emoji: '🎨', hint: '개성형' },
     ],
   },
   {
