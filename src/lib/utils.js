@@ -78,11 +78,13 @@ export function copyToClipboard(text) {
     return navigator.clipboard.writeText(value)
   }
 
-  // 모바일·인앱 브라우저의 writeText는 성공해도 긴 문자열 앞부분을 버리는 경우가 있다.
-  // 화면 안에 두고 전체를 선택하는 경로를 먼저 쓴다.
+  // 한 줄짜리 짧은 주소는 writeText가 앞뒤를 그대로 넣는다.
+  // 여러 줄로 긴 글만, 화면 안에서 전체를 선택하는 경로를 먼저 쓴다.
+  // (그 경로를 주소에 쓰면 iOS가 마지막 줄만 잡아 share/ 부터 복사된다.)
   const isMobile = typeof navigator !== 'undefined'
     && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')
-  if (isMobile) {
+  const singleLineUrl = !/[\r\n]/.test(value) && value.length <= 240
+  if (isMobile && !singleLineUrl) {
     return copyToClipboardFallback(value).catch(() => writeText())
   }
   return writeText().catch(() => copyToClipboardFallback(value))
@@ -107,17 +109,26 @@ export async function copyImageToClipboard(blob) {
 }
 
 function copyToClipboardFallback(text) {
-  const el = document.createElement('textarea')
+  const singleLine = !/[\r\n]/.test(text)
+  const el = document.createElement(singleLine ? 'input' : 'textarea')
   el.value = text
-  // readonly·화면 밖(-9999px)이면 iOS/인앱 WebView가 마지막 줄(주소 뒷부분)만 선택한다.
+  // readonly·화면 밖(-9999px)·줄바꿈이 되면 iOS/인앱 WebView가 마지막 줄(share/ 이후)만 선택한다.
   el.readOnly = false
   el.setAttribute('aria-hidden', 'true')
+  if (singleLine) {
+    el.type = 'text'
+    el.size = Math.max(text.length + 4, 40)
+  } else {
+    el.setAttribute('wrap', 'off')
+    el.cols = Math.max(text.length + 4, 80)
+  }
   el.style.cssText = [
     'position:fixed',
     'top:0',
     'left:0',
-    'width:2400px',
-    'height:2400px',
+    'width:auto',
+    'min-width:100vw',
+    'height:auto',
     'padding:0',
     'margin:0',
     'border:none',
@@ -128,7 +139,7 @@ function copyToClipboardFallback(text) {
     'line-height:1.4',
     'opacity:0',
     'pointer-events:none',
-    'white-space:pre',
+    'white-space:nowrap',
     'overflow:hidden',
   ].join(';')
   document.body.appendChild(el)
@@ -136,6 +147,8 @@ function copyToClipboardFallback(text) {
   const selection = document.getSelection()
   const previous = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null
   el.focus({ preventScroll: true })
+  el.scrollTop = 0
+  el.scrollLeft = 0
   el.select()
   try {
     el.setSelectionRange(0, el.value.length)

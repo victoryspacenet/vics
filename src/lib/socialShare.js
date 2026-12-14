@@ -375,35 +375,36 @@ async function resolveMatchupForShare(matchupId, matchup) {
   }
 }
 
+const SHARE_LINK_COPIED_TOAST =
+  '링크를 복사했어요. 인스타 스토리 링크 추가에 그대로 붙여 넣으세요'
+
 /** @param {{ matchupId: string, matchup?: object, showToast?: (msg: string, type?: string) => void }} opts */
 export async function copyMatchupShareLink({ matchupId, matchup, showToast }) {
   const url = ensureShareableUrl(getMatchupSharePageUrl(matchupId))
-  if (!url || !/^https?:\/\//i.test(url)) {
+  if (!url || !/^https?:\/\//i.test(url) || /[\r\n]/.test(url)) {
     showToast?.('공유 링크를 만들 수 없어요', 'error')
     return false
   }
-  // 복사보다 미리보기 요청을 먼저 기다리면 모바일에서 사용자 제스처가 끊기고
-  // 클립보드에 주소 뒷부분만 남는다. 주소가 들어 있는 글을 먼저 복사한다.
+  // 인스타 스토리 '링크 추가'는 한 줄 URL만 받는다. 제목·설명이 앞에 붙으면
+  // 칸이 끝부분만 남겨 share/ 부터 붙여지고 링크가 거절된다.
+  // 복사보다 네트워크를 먼저 기다리면 사용자 제스처가 끊긴다. 주소만 바로 복사한다.
+  try {
+    await copyToClipboard(url)
+  } catch {
+    showToast?.('복사에 실패했어요. 주소창의 링크를 직접 복사해 주세요', 'error')
+    return false
+  }
+  showToast?.(SHARE_LINK_COPIED_TOAST, 'success')
   const hasShareFields =
     matchup &&
     (matchup.left_type != null ||
       matchup.title ||
       matchup.left_text ||
       matchup.right_type != null)
-  const resolved = hasShareFields ? matchup : await resolveMatchupForShare(matchupId, matchup)
-  const clipText = buildMatchupShareClipText({ matchup: resolved, url })
-  if (!clipText.includes(url)) {
-    showToast?.('공유 링크를 만들 수 없어요', 'error')
-    return false
-  }
-  try {
-    await copyToClipboard(clipText)
-  } catch {
-    showToast?.('복사에 실패했어요. 주소창의 링크를 직접 복사해 주세요', 'error')
-    return false
-  }
-  showToast?.(SHARE_CLIP_KAKAO_MATCHUP_TOAST, 'success')
-  void warmMatchupSharePreview({ matchupId, matchup: resolved })
+  void (async () => {
+    const resolved = hasShareFields ? matchup : await resolveMatchupForShare(matchupId, matchup)
+    await warmMatchupSharePreview({ matchupId, matchup: resolved })
+  })()
   return true
 }
 
@@ -631,38 +632,36 @@ async function shareViaInstagramGalleryFlow({
   shareImageCtx,
   url,
   notify,
-  copyLink,
   preferStory = true,
 }) {
+  const bareUrl = ensureShareableUrl(url)
+  const copyBareUrl = () => {
+    if (!bareUrl || !/^https?:\/\//i.test(bareUrl) || /[\r\n]/.test(bareUrl)) {
+      return Promise.reject(new Error('bad share url'))
+    }
+    return copyToClipboard(bareUrl)
+  }
+
   let blob
   try {
     blob = await resolveShareBlobCached(shareImageCtx)
   } catch (e) {
     console.warn('[socialShare] instagram image resolve failed', e)
     try {
-      if (copyLink) {
-        await copyLink('링크는 복사됐어요. 이미지 생성에 실패했어요 — 다시 시도해 주세요 📋')
-      } else {
-        await copyToClipboard(url)
-        notify('링크는 복사됐어요. 이미지 생성에 실패했어요 — 다시 시도해 주세요 📋', 'info')
-      }
+      await copyBareUrl()
+      notify('링크는 복사됐어요. 이미지 생성에 실패했어요 — 다시 시도해 주세요 📋', 'info')
     } catch {
-      await copyLink?.('이미지 생성에 실패했어요. 링크만 복사했습니다 📋')
+      notify('이미지 생성에 실패했어요. 다시 시도해 주세요', 'error')
     }
     return
   }
 
   let linkCopied = false
   try {
-    if (copyLink) {
-      await copyLink(SHARE_CLIP_KAKAO_MATCHUP_TOAST)
-      linkCopied = true
-    } else {
-      await copyToClipboard(url)
-      linkCopied = true
-    }
+    await copyBareUrl()
+    linkCopied = true
   } catch {
-    void 0
+    linkCopied = false
   }
 
   const fileName = 'vics-matchup-vs'
@@ -723,7 +722,12 @@ async function shareViaInstagramGalleryFlow({
   if (linkCopied) {
     notify('링크는 복사됐어요. 이미지 저장만 실패했어요 — 다시 눌러 주세요 📋', 'info')
   } else {
-    await copyLink('이미지 저장에 실패했어요. 링크만 복사했습니다 — 다시 시도해 주세요 📋')
+    try {
+      await copyBareUrl()
+      notify('이미지 저장에 실패했어요. 링크만 복사했습니다 — 다시 시도해 주세요 📋', 'info')
+    } catch {
+      notify('이미지 저장에 실패했어요. 다시 시도해 주세요', 'error')
+    }
   }
 }
 
@@ -1149,7 +1153,6 @@ export async function shareMatchupToSns(platform, opts) {
         shareImageCtx,
         url,
         notify,
-        copyLink,
         preferStory: true,
       })
       return

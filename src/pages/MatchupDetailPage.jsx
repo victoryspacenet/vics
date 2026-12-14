@@ -1253,7 +1253,7 @@ export function MatchupDetailPage() {
             <p className="text-xs font-bold text-emerald-800/80 mb-3 truncate px-1">{matchup.title}</p>
             <div className="mb-4 rounded-xl border border-emerald-200/60 bg-white/80 px-3 py-2.5 text-left">
               <p className="text-[10px] font-black uppercase tracking-wide text-emerald-600/70 mb-1.5">
-                링크 복사 시 카톡에 붙는 내용
+                카톡에 붙이면 미리보기로 뜨는 내용
               </p>
               <p className="text-xs font-bold text-emerald-950 leading-snug">
                 {clipHeadline}
@@ -1268,7 +1268,7 @@ export function MatchupDetailPage() {
               ) : null}
             </div>
             <p className="text-[11px] text-gray-500 mb-4 leading-relaxed px-0.5">
-              링크 복사 후 카카오톡에 붙이면 위 문구와 VS 썸네일 미리보기가 함께 표시됩니다.
+              복사되는 것은 공유 주소예요. 인스타 스토리 링크 추가에 붙이면 주소가 통째로 들어가고, 카톡에 붙이면 위 문구와 VS 썸네일 미리보기가 함께 떠요.
             </p>
             <div className="grid grid-cols-2 gap-2.5">
               {SNS_LIST.map((sns) => {
