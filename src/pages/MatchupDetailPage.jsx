@@ -1141,13 +1141,13 @@ export function MatchupDetailPage() {
                 disabled={hasClickedFinalize}
                 title="작성자(A) 쪽만 수정해요"
                 className={cn(
-                  'flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl text-sm font-bold shrink-0 transition-all',
+                  'flex items-center justify-center gap-2 px-5 py-4 rounded-2xl text-base font-black shrink-0 transition-all',
                   hasClickedFinalize
                     ? 'text-violet-300 bg-violet-50/50 cursor-not-allowed'
-                    : 'text-amber-700 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/60 hover:from-amber-100 hover:to-orange-100',
+                    : 'text-white bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 shadow-[0_6px_16px_-4px_rgba(245,158,11,0.8)] ring-1 ring-white/50 hover:from-amber-400 hover:to-rose-400',
                 )}
               >
-                <Pencil size={14} />
+                <Pencil size={18} />
                 A 쪽 수정
               </button>
             )}

@@ -179,17 +179,19 @@ export function NoticePage() {
 
         <div className="px-4 py-4">
           {/* 필터 탭 */}
-          <div className="flex justify-center gap-2 mb-6 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
+          <div className="-mx-4 flex flex-wrap justify-center gap-1.5 px-3 mb-6 sm:mx-0 sm:gap-2 sm:px-0 lg:flex-nowrap">
             {FILTER_TABS.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => handleFilterChange(tab.id)}
                 className={cn(
-                  'shrink-0 px-4 py-2 rounded-2xl text-sm font-black transition-all',
+                  'shrink-0 whitespace-nowrap rounded-2xl font-black transition-all',
+                  'px-2.5 py-2 text-sm',
+                  'lg:px-5 lg:py-2.5 lg:text-[15px]',
                   filter === tab.id
-                    ? 'bg-gradient-to-br from-fuchsia-600 to-pink-500 text-white shadow-md shadow-fuchsia-300/40 ring-1 ring-white/50'
-                    : 'bg-white/90 text-fuchsia-800/80 border border-pink-200/80 hover:bg-fuchsia-50 hover:border-fuchsia-300/60'
+                    ? 'bg-gradient-to-br from-fuchsia-600 to-pink-500 text-white shadow-md shadow-fuchsia-300/40 ring-1 ring-white/50 lg:bg-gradient-to-r lg:from-fuchsia-600 lg:via-pink-500 lg:to-rose-500 lg:shadow-[0_6px_16px_-4px_rgba(192,38,211,0.7)]'
+                    : 'bg-white/90 text-fuchsia-800/80 border border-pink-200/80 hover:bg-fuchsia-50 hover:border-fuchsia-300/60 lg:bg-white lg:text-fuchsia-950 lg:border-2 lg:border-fuchsia-300 lg:shadow-[0_2px_10px_-2px_rgba(168,85,247,0.55)] lg:hover:border-fuchsia-500 lg:hover:bg-fuchsia-50'
                 )}
               >
                 {tab.label}

@@ -82,9 +82,9 @@ const MZ_SB =
   'rounded-2xl border border-amber-100/70 bg-gradient-to-b from-white via-amber-50/25 to-yellow-50/15 shadow-[0_4px_24px_-8px_rgba(251,191,36,0.14)]'
 
 const LNB_ROW_ON =
-  'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white font-black shadow-[0_4px_14px_-2px_rgba(251,146,60,0.5)] ring-1 ring-white/30'
+  'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white font-black shadow-[0_6px_16px_-4px_rgba(251,146,60,0.55)] border border-transparent ring-1 ring-white/40'
 const LNB_ROW_OFF =
-  'text-amber-800/80 hover:text-amber-900 hover:bg-amber-50/70 hover:shadow-sm'
+  'bg-white text-amber-950 font-bold border border-amber-200 shadow-[0_2px_8px_-3px_rgba(245,158,11,0.45)] hover:border-amber-400 hover:bg-amber-50 hover:shadow-md'
 
 // ── 드롭다운 컴포넌트 ────────────────────────────────────────────────
 function Dropdown({ label, options, value, onChange }) {
@@ -742,31 +742,17 @@ export function RankingPage() {
   // ── LNB 내용 (공통) ────────────────────────────────────────────────
   const LNBContent = () => (
     <div className="space-y-1">
-      {/* 랭킹 센터 헤더 */}
-      <div className="px-3 py-3 mb-1 border-b border-amber-100/60">
-        <p className="text-xs font-black bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent uppercase tracking-widest">🏆 랭킹 센터</p>
-      </div>
-
-      {/* 전체 랭킹 */}
-      <button
-        onClick={() => { setCategory('all') }}
-        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-all ${
-          category === 'all' ? LNB_ROW_ON : LNB_ROW_OFF
-        }`}
-      >
-        <span>🏆</span>전체 랭킹
-      </button>
-
-      {/* 카테고리별 */}
-      <div>
-        <p className="px-3 py-2 text-[10px] font-black bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent uppercase tracking-widest flex items-center gap-1">
-          <ChevronRight size={10} className="text-amber-500" />카테고리별
+      {/* 카테고리별 — 전체 랭킹이 맨 위 */}
+      <div className="pt-1">
+        <p className="px-1 py-2 text-sm font-black text-amber-950">
+          📂 카테고리별
         </p>
-        {rankingCategories.filter((c) => c.id !== 'all').map((cat) => (
+        <div className="space-y-2">
+        {rankingCategories.map((cat) => (
           <button
             key={cat.id}
             onClick={() => { setCategory(cat.id) }}
-            className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-all ${
+            className={`w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-2xl text-[15px] leading-tight transition-all ${
               category === cat.id ? LNB_ROW_ON : LNB_ROW_OFF
             }`}
             style={
@@ -776,55 +762,56 @@ export function RankingPage() {
             }
           >
             {cat.iconImageUrl ? (
-              <img src={cat.iconImageUrl} alt="" className="h-5 w-5 shrink-0 rounded object-cover" />
+              <img src={cat.iconImageUrl} alt="" className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-amber-100" />
             ) : cat.icon ? (
-              <span className="shrink-0 text-base leading-none">{cat.icon}</span>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center text-xl leading-none">{cat.icon}</span>
             ) : null}
             <span className="min-w-0 truncate">{cat.label}</span>
-            {category === cat.id && <ChevronRight size={12} className="ml-auto shrink-0" />}
+            {category === cat.id && <ChevronRight size={14} className="ml-auto shrink-0" />}
           </button>
         ))}
+        </div>
       </div>
 
       {/* 명예의 전당 (트랙별 TOP 3) */}
-      <div className="mt-4 pt-4 border-t border-amber-100/60">
-        <p className="px-3 py-2 text-[10px] font-black bg-gradient-to-r from-amber-500 to-rose-500 bg-clip-text text-transparent uppercase tracking-widest flex items-center gap-1">
-          <Flame size={10} className="text-orange-400" />명예의 전당
+      <div className="mt-4 pt-4 border-t border-amber-200/70">
+        <p className="px-1 py-2 text-sm font-black text-amber-950 flex items-center gap-1">
+          <Flame size={14} className="text-orange-500" />명예의 전당
         </p>
         {hallOfFameUsers?.champion?.length > 0 || hallOfFameUsers?.oracle?.length > 0 ? (
           <div className="space-y-3">
-            <div>
-              <p className="px-3 py-1 text-[9px] font-bold text-amber-600">👑 Champion</p>
+            <div className="space-y-2">
+              <p className="px-1 py-1.5 text-xs font-black text-amber-800">👑 Champion</p>
               {(hallOfFameUsers.champion || []).map((u, i) => (
-                <div key={u.id} className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-amber-50/50 transition-colors">
-                  <span className="text-xs font-black text-amber-500 w-5">{['🥇','🥈','🥉'][i]}</span>
+                <div key={u.id} className="flex items-center gap-2 px-2.5 py-2 rounded-2xl bg-white border border-amber-100 shadow-[0_2px_8px_-3px_rgba(245,158,11,0.35)]">
+                  <span className="text-sm font-black text-amber-600 w-5">{['🥇','🥈','🥉'][i]}</span>
                   <Avatar src={u.avatar_url} alt={u.nickname} size="xs" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-fuchsia-900/80 truncate flex items-center gap-0.5">
+                    <p className="text-sm font-bold text-amber-950 truncate flex items-center gap-0.5">
                       <span className="truncate">{u.nickname || '사용자'}</span>
                       <FeaturedBadgeSpan profile={u} rankInfo={u._tierRankInfo} />
                       <FoundingMemberBadge profile={u} size={11} />
                     </p>
-                    <span className="text-[10px] text-fuchsia-400/90">
+                    <span className="text-[11px] font-bold text-amber-700">
                       {formatRankingPrimaryMetric(u, HOF_CHAMPION_SORT, formatNumber)}
                     </span>
                   </div>
                 </div>
               ))}
             </div>
-            <div>
-              <p className="px-3 py-1 text-[9px] font-bold text-violet-600">🔮 Oracle</p>
+            <div className="space-y-2">
+              <p className="px-1 py-1.5 text-xs font-black text-violet-800">🔮 Oracle</p>
               {(hallOfFameUsers.oracle || []).map((u, i) => (
-                <div key={u.id} className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-violet-50/50 transition-colors">
-                  <span className="text-xs font-black text-violet-500 w-5">{['🥇','🥈','🥉'][i]}</span>
+                <div key={u.id} className="flex items-center gap-2 px-2.5 py-2 rounded-2xl bg-white border border-violet-100 shadow-[0_2px_8px_-3px_rgba(139,92,246,0.35)]">
+                  <span className="text-sm font-black text-violet-600 w-5">{['🥇','🥈','🥉'][i]}</span>
                   <Avatar src={u.avatar_url} alt={u.nickname} size="xs" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-fuchsia-900/80 truncate flex items-center gap-0.5">
+                    <p className="text-sm font-bold text-violet-950 truncate flex items-center gap-0.5">
                       <span className="truncate">{u.nickname || '사용자'}</span>
                       <FeaturedBadgeSpan profile={u} rankInfo={u._tierRankInfo} />
                       <FoundingMemberBadge profile={u} size={11} />
                     </p>
-                    <span className="text-[10px] text-fuchsia-400/90">
+                    <span className="text-[11px] font-bold text-violet-700">
                       {formatRankingPrimaryMetric(u, HOF_ORACLE_SORT, formatNumber)}
                     </span>
                   </div>
@@ -833,7 +820,7 @@ export function RankingPage() {
             </div>
           </div>
         ) : (
-          <p className="px-3 text-xs text-fuchsia-400/90">데이터 로딩 중…</p>
+          <p className="px-1 text-sm font-bold text-amber-800">데이터 로딩 중…</p>
         )}
       </div>
 
@@ -872,8 +859,9 @@ export function RankingPage() {
           </div>
         </div>
         <button onClick={() => setLnbOpen(true)}
-          className="p-2 rounded-xl border border-amber-200/70 bg-gradient-to-br from-white to-amber-50/60 text-amber-700 hover:bg-amber-50 shadow-sm shadow-amber-100/40 transition-colors">
+          className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl border-2 border-amber-300 bg-white text-sm font-black text-amber-950 shadow-md hover:bg-amber-50 transition-colors">
           <Menu size={18} />
+          카테고리
         </button>
       </div>
 
@@ -914,6 +902,9 @@ export function RankingPage() {
         ════════════════════════════════════════ */}
         <aside className="hidden lg:block">
           <div className={`p-3 sticky top-20 ${MZ_SB}`}>
+            <div className="px-1 pt-0.5 pb-2 mb-1 border-b border-amber-200/70">
+              <p className="text-sm font-black text-amber-950">🏆 랭킹 센터</p>
+            </div>
             <LNBContent />
           </div>
         </aside>
