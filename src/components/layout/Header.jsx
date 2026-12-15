@@ -1,7 +1,7 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import {
   Search, Bell, Trophy, User, LogIn, UserPlus, Plus, X, Sparkles, Megaphone, FileText, Settings, LayoutDashboard, Coins,
-  Heart, Compass,
+  Heart,
 } from 'lucide-react'
 import { useState, useRef, useLayoutEffect, useEffect } from 'react'
 import { createPortal } from 'react-dom'
@@ -481,19 +481,6 @@ export function Header() {
               )}
             >
               <Megaphone size={18} strokeWidth={2.25} />
-            </Link>
-            {/* 탐색 (비로그인도 접근 가능) */}
-            <Link
-              to="/explore"
-              title="탐색"
-              className={cn(
-                'flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-2xl border transition-all duration-300',
-                (location.pathname === '/explore' || location.pathname.startsWith('/feed/'))
-                  ? 'border-sky-400/50 bg-gradient-to-br from-sky-400 via-cyan-400 to-teal-500 text-white shadow-[0_4px_16px_-4px_rgba(14,165,233,0.4)] ring-1 ring-white/45'
-                  : 'border-sky-200/65 bg-gradient-to-br from-sky-50/90 to-cyan-50/35 text-sky-700 shadow-sm shadow-sky-200/25 hover:border-sky-300 hover:from-sky-50 hover:to-cyan-50 hover:text-sky-900 hover:shadow-md active:scale-95'
-              )}
-            >
-              <Compass size={18} strokeWidth={2.25} />
             </Link>
             <button
               type="button"

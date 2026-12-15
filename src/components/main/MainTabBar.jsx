@@ -46,8 +46,6 @@ export function MainTabBar({ currentVariant }) {
   const location = useLocation()
   /** 홈(MainPage)에서는 섹션 사이 정적 배치, 개별 피드 페이지에서만 sticky */
   const isSticky = currentVariant !== null
-  /** 웹(lg+) 메인 홈만 탭을 조금 키운다. 모바일·피드 페이지는 기존 크기 */
-  const enlargeOnDesktopHome = currentVariant == null
 
   return (
     <div
@@ -65,17 +63,13 @@ export function MainTabBar({ currentVariant }) {
           'bg-gradient-to-b from-slate-200/45 via-slate-100/92 to-slate-200/35',
           'shadow-[0_10px_32px_-12px_rgba(100,116,139,0.2),0_4px_14px_-4px_rgba(45,212,191,0.08)]',
           'backdrop-blur-xl backdrop-saturate-110',
-          'p-2',
-          enlargeOnDesktopHome ? 'max-lg:max-w-lg lg:max-w-2xl lg:p-2.5' : 'max-w-lg lg:p-1.5',
+          'p-2 max-lg:max-w-lg lg:max-w-2xl lg:p-2.5',
         )}
       >
         <div
           role="tablist"
           aria-label="매치업 피드 종류"
-          className={cn(
-            'flex items-stretch justify-center gap-2 overflow-x-auto overscroll-x-contain scroll-smooth touch-pan-x snap-x snap-mandatory pb-0.5 scrollbar-hide lg:overflow-visible',
-            enlargeOnDesktopHome ? 'lg:gap-3' : 'lg:gap-1.5',
-          )}
+          className="flex items-stretch justify-center gap-2 overflow-x-auto overscroll-x-contain scroll-smooth touch-pan-x snap-x snap-mandatory pb-0.5 scrollbar-hide lg:gap-3 lg:overflow-visible"
         >
           {FEED_TABS.map((tab) => {
             const Icon = tab.icon
@@ -91,10 +85,7 @@ export function MainTabBar({ currentVariant }) {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'group relative flex min-h-[3.25rem] shrink-0 snap-start touch-manipulation flex-col items-center justify-center gap-1 rounded-2xl px-4 py-3',
-                  'min-w-[7.25rem] max-lg:flex-none',
-                  enlargeOnDesktopHome
-                    ? 'lg:min-h-[4.25rem] lg:min-w-[11rem] lg:flex-1 lg:px-6 lg:py-3.5'
-                    : 'lg:min-h-0 lg:min-w-0 lg:flex-none lg:px-5 lg:py-2.5',
+                  'min-w-[7.25rem] max-lg:flex-none lg:min-h-[4.25rem] lg:min-w-[11rem] lg:flex-1 lg:px-6 lg:py-3.5',
                   'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/80 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100',
                   active
@@ -117,25 +108,20 @@ export function MainTabBar({ currentVariant }) {
                 <span className="relative flex items-center gap-1.5 lg:gap-1.5">
                   <span
                     className={cn(
-                      'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-300',
-                      enlargeOnDesktopHome ? 'lg:h-11 lg:w-11' : 'lg:h-8 lg:w-8',
+                      'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 lg:h-11 lg:w-11',
                       active ? 'bg-white/20 shadow-inner' : cn('group-hover:scale-110', tab.idleIcon)
                     )}
                   >
                     <Icon
                       size={16}
                       strokeWidth={active ? 2.75 : 2.25}
-                      className={cn(
-                        active ? 'text-white drop-shadow-sm' : '',
-                        enlargeOnDesktopHome && 'lg:h-5 lg:w-5',
-                      )}
+                      className={cn(active ? 'text-white drop-shadow-sm' : '', 'lg:h-5 lg:w-5')}
                     />
                   </span>
                   <span className="flex min-w-0 flex-col items-start leading-none">
                     <span
                       className={cn(
-                        'text-[13px] sm:text-sm font-black tracking-tight',
-                        enlargeOnDesktopHome && 'lg:text-base',
+                        'text-[13px] font-black tracking-tight sm:text-sm lg:text-base',
                         active ? 'text-white drop-shadow-sm' : 'text-inherit'
                       )}
                     >
@@ -143,8 +129,7 @@ export function MainTabBar({ currentVariant }) {
                     </span>
                     <span
                       className={cn(
-                        'mt-0.5 hidden text-[9px] font-bold uppercase tracking-[0.2em] sm:block',
-                        enlargeOnDesktopHome && 'lg:mt-1 lg:text-[11px]',
+                        'mt-0.5 hidden text-[9px] font-bold uppercase tracking-[0.2em] sm:block lg:mt-1 lg:text-[11px]',
                         active ? 'text-white/85' : 'opacity-70 group-hover:opacity-90'
                       )}
                     >
