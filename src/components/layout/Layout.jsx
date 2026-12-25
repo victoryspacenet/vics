@@ -122,12 +122,14 @@ function NotificationPanelOverlay() {
   return (
     <>
       <div
-        className="fixed inset-0 z-40 bg-black/20 sm:bg-transparent"
+        className="fixed inset-0 z-40 bg-black/25 sm:bg-transparent"
         onClick={closeNotificationPanel}
         aria-hidden
       />
-      <div className="fixed right-4 top-14 z-50 sm:right-4 sm:top-14">
-        <NotificationPanel onClose={closeNotificationPanel} />
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-7 pt-[4.75rem] sm:inset-auto sm:right-4 sm:top-14 sm:block sm:px-0 sm:pt-0">
+        <div className="pointer-events-auto w-full max-w-[17rem] sm:max-w-none">
+          <NotificationPanel onClose={closeNotificationPanel} />
+        </div>
       </div>
     </>
   )

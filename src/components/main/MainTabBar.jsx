@@ -69,7 +69,7 @@ export function MainTabBar({ currentVariant }) {
         <div
           role="tablist"
           aria-label="매치업 피드 종류"
-          className="flex items-stretch justify-center gap-2 overflow-x-auto overscroll-x-contain scroll-smooth touch-pan-x snap-x snap-mandatory pb-0.5 scrollbar-hide lg:gap-3 lg:overflow-visible"
+          className="flex w-full min-w-0 items-stretch justify-center gap-1 overflow-visible pb-0.5 sm:gap-2 lg:gap-3"
         >
           {FEED_TABS.map((tab) => {
             const Icon = tab.icon
@@ -84,15 +84,15 @@ export function MainTabBar({ currentVariant }) {
                 aria-selected={active}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'group relative flex min-h-[3.25rem] shrink-0 snap-start touch-manipulation flex-col items-center justify-center gap-1 rounded-2xl px-4 py-3',
-                  'min-w-[7.25rem] max-lg:flex-none lg:min-h-[4.25rem] lg:min-w-[11rem] lg:flex-1 lg:px-6 lg:py-3.5',
+                  'group relative flex min-h-[3.25rem] min-w-0 flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2.5',
+                  'sm:px-3 sm:py-3 lg:min-h-[4.25rem] lg:min-w-0 lg:px-6 lg:py-3.5',
                   'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/80 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100',
                   active
-                    ? cn('scale-[1.02] lg:scale-100', tab.active)
+                    ? tab.active
                     : cn(
                         'border',
-                        'hover:scale-[1.03] active:scale-[0.98]',
+                        'hover:scale-[1.03] active:scale-[0.98] lg:hover:scale-[1.03]',
                         tab.idle
                       )
                 )}
@@ -105,15 +105,15 @@ export function MainTabBar({ currentVariant }) {
                   />
                 )}
 
-                <span className="relative flex items-center gap-1.5 lg:gap-1.5">
+                <span className="relative flex max-w-full items-center gap-1 sm:gap-1.5">
                   <span
                     className={cn(
-                      'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 lg:h-11 lg:w-11',
+                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 sm:h-10 sm:w-10 lg:h-11 lg:w-11',
                       active ? 'bg-white/20 shadow-inner' : cn('group-hover:scale-110', tab.idleIcon)
                     )}
                   >
                     <Icon
-                      size={16}
+                      size={15}
                       strokeWidth={active ? 2.75 : 2.25}
                       className={cn(active ? 'text-white drop-shadow-sm' : '', 'lg:h-5 lg:w-5')}
                     />
@@ -121,7 +121,7 @@ export function MainTabBar({ currentVariant }) {
                   <span className="flex min-w-0 flex-col items-start leading-none">
                     <span
                       className={cn(
-                        'text-[13px] font-black tracking-tight sm:text-sm lg:text-base',
+                        'truncate text-[12px] font-black tracking-tight sm:text-sm lg:text-base',
                         active ? 'text-white drop-shadow-sm' : 'text-inherit'
                       )}
                     >
@@ -129,7 +129,7 @@ export function MainTabBar({ currentVariant }) {
                     </span>
                     <span
                       className={cn(
-                        'mt-0.5 hidden text-[9px] font-bold uppercase tracking-[0.2em] sm:block lg:mt-1 lg:text-[11px]',
+                        'mt-0.5 truncate text-[8px] font-bold uppercase tracking-[0.12em] sm:text-[9px] sm:tracking-[0.2em] lg:mt-1 lg:text-[11px]',
                         active ? 'text-white/85' : 'opacity-70 group-hover:opacity-90'
                       )}
                     >

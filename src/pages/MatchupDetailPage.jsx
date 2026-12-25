@@ -1232,7 +1232,7 @@ export function MatchupDetailPage() {
   const isExpired   = timer?.expired || challengerForfeit
   const isMyMatchup = user?.id === matchup.user_id
   const canAuthorEdit = isMyMatchup && !hasClickedFinalize
-  const showResults = isComplete && (userVote !== null || (matchup.total_votes || 0) > 0)
+  const showResults = isComplete && (userVote !== null || isExpired)
 
   const detailVipFrame =
     !isFeedBannerHighlightActive(matchup) &&
@@ -2687,7 +2687,7 @@ function OptionCard({
         )}
       </div>
 
-      {/* 결과 바 (투표 후 또는 결과 존재 시) */}
+      {/* 결과 바 (내가 투표한 뒤, 또는 마감된 매치업) */}
       {showResult && (
         <div className="space-y-1">
           <div className="flex justify-between items-center">

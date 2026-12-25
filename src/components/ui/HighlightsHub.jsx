@@ -33,7 +33,7 @@ export function HighlightsHub({ userId, onNavigate }) {
   if (!scheduleBits.length) scheduleBits.push('지금 바로 확인해 보세요')
 
   return (
-    <div className="border-b border-pink-100 bg-gradient-to-br from-white via-fuchsia-50/70 to-cyan-50/80 px-3 py-3">
+    <div className="border-b border-pink-100 bg-gradient-to-br from-white via-fuchsia-50/70 to-cyan-50/80 px-3 py-2 sm:py-3">
       <p className="mb-2 flex items-center gap-1 text-[11px] font-black uppercase tracking-wide text-fuchsia-700/80">
         <Sparkles size={12} strokeWidth={2.4} />
         바로가기 · 일정 · 혜택

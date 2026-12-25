@@ -185,10 +185,10 @@ export function NotificationPanel({ onClose }) {
   return (
     <div
       ref={panelRef}
-      className="w-[min(20rem,calc(100vw-2rem))] max-w-80 overflow-hidden rounded-2xl border-2 border-pink-200 bg-gradient-to-br from-rose-50 via-fuchsia-50 to-cyan-50 shadow-[0_20px_50px_-12px_rgba(236,72,153,0.35),0_8px_24px_-8px_rgba(34,211,238,0.2)] ring-2 ring-white z-50"
+      className="z-50 flex max-h-[min(22rem,calc(100dvh-12rem))] w-full flex-col overflow-hidden rounded-2xl border-2 border-pink-200 bg-gradient-to-br from-rose-50 via-fuchsia-50 to-cyan-50 shadow-[0_20px_50px_-12px_rgba(236,72,153,0.35),0_8px_24px_-8px_rgba(34,211,238,0.2)] ring-2 ring-white sm:max-h-none sm:w-[min(20rem,calc(100vw-2rem))] sm:max-w-80"
     >
       {/* 헤더 */}
-      <div className="flex items-center justify-between border-b border-pink-200 bg-gradient-to-r from-fuchsia-100 via-pink-50 to-violet-100 px-4 py-3">
+      <div className="flex items-center justify-between border-b border-pink-200 bg-gradient-to-r from-fuchsia-100 via-pink-50 to-violet-100 px-3 py-2.5 sm:px-4 sm:py-3">
         <div className="flex min-w-0 items-center gap-2">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-500 via-pink-500 to-rose-500 text-white shadow-md shadow-fuchsia-400/35 ring-1 ring-white/50">
             <Bell size={15} strokeWidth={2.5} />
@@ -225,7 +225,7 @@ export function NotificationPanel({ onClose }) {
       )}
 
       {/* 알림 목록 */}
-      <div className="max-h-96 overflow-y-auto overscroll-contain [scrollbar-color:rgba(244,114,182,0.35)_transparent]">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain max-lg:max-h-[min(12.5rem,32vh)] sm:max-h-96 [scrollbar-color:rgba(244,114,182,0.35)_transparent]">
         {loading && (
           <div className="space-y-1 p-2">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -241,7 +241,7 @@ export function NotificationPanel({ onClose }) {
         )}
 
         {!loading && mergedList.length === 0 && (
-          <div className="px-4 py-12 text-center">
+          <div className="px-4 py-8 text-center sm:py-12">
             <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-fuchsia-100 to-cyan-100 ring-1 ring-pink-200/60">
               <Sparkles className="text-fuchsia-400" size={26} strokeWidth={2} />
             </div>
