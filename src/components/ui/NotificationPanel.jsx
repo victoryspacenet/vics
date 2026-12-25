@@ -12,6 +12,7 @@ import {
   Home,
   Sparkles,
   Mail,
+  Gift,
 } from 'lucide-react'
 import { useNotificationStore } from '../../store/notificationStore'
 import { useAuthStore } from '../../store/authStore'
@@ -22,6 +23,7 @@ import {
   unreadVisibleNotificationCount,
   useCanSeeVoteRosterNotifications,
 } from '../../lib/notificationVisibility'
+import { HighlightsHub } from './HighlightsHub'
 
 /** MZ 파스텔 — 타입별 아이콘 링 */
 const TYPE_CONFIG = {
@@ -79,6 +81,21 @@ const TYPE_CONFIG = {
     icon: AlertTriangle,
     color: 'text-rose-700',
     bg: 'bg-gradient-to-br from-rose-100 to-red-100 ring-1 ring-rose-200/60',
+  },
+  race_reversal: {
+    icon: Sparkles,
+    color: 'text-fuchsia-600',
+    bg: 'bg-gradient-to-br from-fuchsia-100 to-violet-100 ring-1 ring-fuchsia-200/60',
+  },
+  race_close: {
+    icon: Bell,
+    color: 'text-amber-600',
+    bg: 'bg-gradient-to-br from-amber-100 to-orange-100 ring-1 ring-amber-200/60',
+  },
+  highlights: {
+    icon: Gift,
+    color: 'text-cyan-700',
+    bg: 'bg-gradient-to-br from-cyan-100 to-emerald-100 ring-1 ring-cyan-200/60',
   },
 }
 
@@ -149,6 +166,10 @@ export function NotificationPanel({ onClose }) {
       })
       return
     }
+    if (notif.type === 'highlights' && pl.route) {
+      navigate(pl.route)
+      return
+    }
     if (notif.related_matchup_id) {
       navigate(`/matchup/${notif.related_matchup_id}`)
     }
@@ -192,6 +213,16 @@ export function NotificationPanel({ onClose }) {
           </button>
         )}
       </div>
+
+      {user && (
+        <HighlightsHub
+          userId={user.id}
+          onNavigate={(path) => {
+            onClose()
+            if (path) navigate(path)
+          }}
+        />
+      )}
 
       {/* 알림 목록 */}
       <div className="max-h-96 overflow-y-auto overscroll-contain [scrollbar-color:rgba(244,114,182,0.35)_transparent]">
@@ -244,7 +275,8 @@ export function NotificationPanel({ onClose }) {
               notif.type === 'content_deletion' ||
               notif.type === 'restriction_lift' ||
               notif.type === 'inquiry_reply' ||
-              notif.type === 'moderation_forfeit'
+              notif.type === 'moderation_forfeit' ||
+              notif.type === 'highlights'
             return (
               <button
                 key={notif.id}

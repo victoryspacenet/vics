@@ -39,6 +39,12 @@
   force = true
 
 [[redirects]]
+  from = "/api/admin-delete-comment"
+  to = "/.netlify/functions/admin-delete-comment"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/inquiry-reply-email"
   to = "/.netlify/functions/inquiry-reply-email"
   status = 200
@@ -151,6 +157,14 @@ schedule = "@hourly"
 [functions."virtual-bot-images-background"]
   background = true
   included_files = ["netlify/lib/matchupChallengeSimilarityCore.cjs"]
+
+# 가장 치열했던 매치업 고정 공지 — 한국시간 09:00, 17:00 슬롯
+[functions."hottest-matchup-notice"]
+  schedule = "0 0,8 * * *"
+
+# 일정·혜택 브리핑 — 한국시간 오전 9시 이후 매시간 이어서 발송 (앱 알림 + 이메일)
+[functions."highlights-digest"]
+  schedule = "10 * * * *"
 
 [[redirects]]
   from = "/api/tendency-og-image"

@@ -41,6 +41,7 @@ const MAIN_FEED_MATCHUP_COLUMNS = [
   'created_at',
   'updated_at',
   'challenger_joined_at',
+  'challenger_forfeit_at',
   'is_complete',
   'is_demo',
   'feed_banner_highlight_until',

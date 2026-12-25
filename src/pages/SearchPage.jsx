@@ -70,7 +70,22 @@ export function SearchPage() {
         ),
       ]
 
-      // 텍스트 ilike 3종 OR (선택) category.in — 한 쿼리로 합쳐 서버에서 count + range
+      // 닉네임이 맞으면 그 유저가 만든 글과 도전한 글을 함께 찾는다
+      let matchedUserIds = []
+      try {
+        const { data: profileRows, error: profileError } = await supabase
+          .from('profiles')
+          .select('id')
+          .ilike('nickname', `%${q.trim()}%`)
+          .limit(40)
+        if (profileError) throw profileError
+        matchedUserIds = (profileRows || []).map((row) => row.id).filter(Boolean)
+      } catch (profileErr) {
+        console.warn('[SearchPage] nickname', profileErr?.message || profileErr)
+      }
+
+      // 텍스트 ilike 3종 OR (선택) category.in · 닉네임 유저 — 한 쿼리로 합쳐 서버에서 count + range
+      // status active 만 보므로 도전자 대기 NEW 매치업도 카테고리 검색에 포함된다
       const orParts = [
         `title.ilike.${ilikePatternQuoted}`,
         `left_label.ilike.${ilikePatternQuoted}`,
@@ -78,6 +93,11 @@ export function SearchPage() {
       ]
       if (matchedCategoryIds.length > 0) {
         orParts.push(`category.in.(${matchedCategoryIds.join(',')})`)
+      }
+      if (matchedUserIds.length > 0) {
+        const idList = matchedUserIds.join(',')
+        orParts.push(`user_id.in.(${idList})`)
+        orParts.push(`right_user_id.in.(${idList})`)
       }
 
       const from = p * PAGE_SIZE
@@ -181,7 +201,7 @@ export function SearchPage() {
           </span>
           <div className="min-w-0">
             <h1 className="text-sm font-black leading-none bg-gradient-to-r from-violet-700 via-fuchsia-600 to-cyan-600 bg-clip-text text-transparent">
-              카테고리&amp;매치업 검색
+              카테고리·닉네임·매치업 검색
             </h1>
             <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.18em] text-violet-400/80">SEARCH</p>
           </div>
@@ -198,7 +218,7 @@ export function SearchPage() {
             type="text"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder="카테고리&매치업 제목으로 검색..."
+            placeholder="카테고리·닉네임·매치업 제목으로 검색..."
             className="w-full pl-12 pr-10 py-3.5 rounded-2xl border-2 border-violet-200/70 bg-gradient-to-r from-white to-violet-50/40 text-sm font-medium outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-300/25 focus:bg-white transition-all shadow-[0_2px_12px_-4px_rgba(139,92,246,0.12)] placeholder:text-violet-300/80"
             autoFocus
           />
@@ -222,14 +242,14 @@ export function SearchPage() {
             <span className="text-gray-500">검색 결과</span>{' '}
             <span className="font-black text-[#22282E]">{totalCount.toLocaleString()}건</span>
           </p>
-          <div className="flex items-center gap-1.5">
-            <SlidersHorizontal size={13} className="text-violet-400/80" />
+          <div className="flex items-center gap-2">
+            <SlidersHorizontal size={16} className="text-violet-400/80 shrink-0" />
             {SORT_OPTIONS.map((s) => (
               <button
                 key={s.id}
                 onClick={() => handleSort(s.id)}
                 className={cn(
-                  'px-2.5 py-1 rounded-full text-xs font-bold transition-all',
+                  'min-h-10 px-3.5 py-2 rounded-full text-sm font-bold transition-all',
                   sortId === s.id
                     ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-[0_2px_8px_rgba(139,92,246,0.4)]'
                     : 'bg-violet-50/80 border border-violet-200/60 text-violet-700/80 hover:bg-violet-100 hover:text-violet-800'
@@ -255,7 +275,7 @@ export function SearchPage() {
                 className="py-1 lg:py-3 animate-fade-in-feed-stagger"
                 style={{ '--stagger-delay': `${Math.min(i, 11) * 40}ms` }}
               >
-                <MainMatchupCard matchup={m} variant="hot" />
+                <MainMatchupCard matchup={m} variant={m.right_type == null ? 'new' : 'hot'} badgeSize="lg" />
               </div>
             ))
           : query.trim() && !loading && (
@@ -274,7 +294,7 @@ export function SearchPage() {
             <p className="text-base font-black bg-gradient-to-r from-violet-700 via-fuchsia-600 to-cyan-600 bg-clip-text text-transparent mb-1">
               카테고리&amp;매치업을 검색해보세요
             </p>
-            <p className="text-sm text-violet-400/80">제목·카테고리명으로 검색할 수 있어요</p>
+            <p className="text-sm text-violet-400/80">제목·카테고리·닉네임으로 검색할 수 있어요</p>
           </div>
         )}
       </div>

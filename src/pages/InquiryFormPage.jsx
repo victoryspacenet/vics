@@ -274,7 +274,7 @@ export function InquiryFormPage() {
             type="button"
             onClick={handleSubmit}
             disabled={submitting || !category || !title.trim() || !content.trim()}
-            className="px-4 py-2 rounded-2xl bg-gradient-to-r from-lime-400 via-emerald-400 to-teal-500 text-[#0f1f0f] text-sm font-black disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md shadow-emerald-300/35 active:scale-95 transition-all ring-1 ring-white/50"
+            className="min-h-12 px-6 py-3 rounded-2xl bg-gradient-to-r from-lime-400 via-emerald-400 to-teal-500 text-[#0f1f0f] text-base font-black disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md shadow-emerald-300/35 active:scale-95 transition-all ring-1 ring-white/50"
           >
             전송
           </button>

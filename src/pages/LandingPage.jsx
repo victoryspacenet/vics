@@ -52,11 +52,23 @@ const BG_CARDS = [
   { bg: 'from-red-500 to-rose-700',        emoji: '🏋️', label: '헬스 vs 필라테스' },
 ]
 
+const HOW_IT_WORKS_MENUS = [
+  { emoji: '🏠', name: '홈', where: '하단 첫 칸', use: '지금 뜨는 NEW·베스트·추천 매치업' },
+  { emoji: '📋', name: '매치업', where: '하단 두 번째 · 상단 매치업목록', use: '진행 중·투표완료 목록에서 고르기' },
+  { emoji: '➕', name: '만들기', where: '하단 가운데 큰 +', use: '사진·영상·텍스트로 1:1 매치업 생성' },
+  { emoji: '🏆', name: '랭킹', where: '하단 세 번째', use: 'The Champion·The Oracle 순위 확인' },
+  { emoji: '🎁', name: '리워드', where: '하단 네 번째', use: '포인트로 혜택·리포트 이용' },
+  { emoji: '📢', name: '공지', where: '하단 공지 · 상단 공지사항', use: '고정 공지와 이용 안내' },
+  { emoji: '🔔', name: '알림', where: '하단 종 · 상단 종', use: '바로가기·일정·혜택·투표·댓글' },
+  { emoji: '👤', name: '마이', where: '하단 맨 오른쪽', use: '내 매치업·포인트·프로필' },
+]
+
 const FEATURES = [
   {
     step: '01',
-    title: '1분 만에 매치업 생성',
-    desc: '사진·영상·텍스트 무엇이든 올려\n나만의 경쟁을 즉석에서 만드세요.',
+    title: '만들기 — 1분 만에 매치업',
+    desc: '하단 가운데 큰 + 를 누르면 시작됩니다.\n사진·영상·텍스트 중 하나로 A를 올리고, 상대(B)를 기다리면 경쟁이 열립니다.',
+    hint: '메뉴: 만들기(+)',
     emoji: '⚡',
     accent: 'from-lime-400 to-emerald-500',
     glowColor: 'rgba(163,230,53,0.15)',
@@ -81,8 +93,9 @@ const FEATURES = [
   },
   {
     step: '02',
-    title: '실시간 1:1 투표 매칭',
-    desc: '전 세계 유저가 클릭 한 번으로\n내 경쟁에 참전합니다.',
+    title: '매치업 — 한 표로 참전',
+    desc: '홈이나 매치업 목록에서 카드를 연 뒤, 왼쪽·오른쪽 중 하나를 고르면 끝입니다.\n투표가 붙으면 실시간으로 비율이 움직이고, 댓글과 좋아요로 응원할 수 있습니다.',
+    hint: '메뉴: 홈 · 매치업목록',
     emoji: '⚔️',
     accent: 'from-pink-500 to-rose-500',
     glowColor: 'rgba(236,72,153,0.15)',
@@ -111,8 +124,9 @@ const FEATURES = [
   },
   {
     step: '03',
-    title: '데이터로 증명하는 안목',
-    desc: '투표·매치업 결과에 따라 포인트를 쌓고\n일 1회 업데이트 랭킹으로 안목을 인증하세요.',
+    title: '랭킹·리워드 — 결과 확인',
+    desc: '투표가 끝나면 승패와 포인트가 정산됩니다.\n랭킹에서 순위를, 리워드에서 포인트 혜택을, 마이에서 내 전적을 보면 됩니다.',
+    hint: '메뉴: 랭킹 · 리워드 · 마이',
     emoji: '🏆',
     accent: 'from-amber-400 to-orange-500',
     glowColor: 'rgba(251,191,36,0.15)',
@@ -477,6 +491,9 @@ export function LandingPage() {
               경쟁 완성
             </span>
           </h2>
+          <p className="mt-4 text-sm text-white/45 max-w-lg mx-auto leading-relaxed">
+            처음이어도 됩니다. 만들기 → 투표 → 결과만 기억하면 빅스의 핵심은 끝입니다.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start">
@@ -503,6 +520,15 @@ export function LandingPage() {
                   <p className={`text-base font-black mb-1.5 transition-colors ${activeFeature === i ? 'text-white' : 'text-white/35'}`}>
                     {feat.emoji} {feat.title}
                   </p>
+                  {feat.hint && (
+                    <p className={`mb-1.5 inline-flex rounded-full px-2 py-0.5 text-[10px] font-black tracking-wide ${
+                      activeFeature === i
+                        ? 'bg-lime-400/15 text-lime-300'
+                        : 'bg-white/[0.04] text-white/25'
+                    }`}>
+                      {feat.hint}
+                    </p>
+                  )}
                   <p className={`text-sm leading-relaxed transition-colors ${activeFeature === i ? 'text-white/55' : 'text-white/18'}`}
                     style={{ whiteSpace: 'pre-line' }}>
                     {feat.desc}
@@ -539,6 +565,37 @@ export function LandingPage() {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+
+        <div className={`mt-14 max-w-3xl mx-auto transition-all duration-700 ${featVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+          <div className="rounded-3xl border border-white/[0.10] bg-white/[0.04] p-5 sm:p-6">
+            <p className="text-xs font-black text-lime-400 uppercase tracking-widest mb-2">Menu Map</p>
+            <h3 className="text-lg sm:text-xl font-black text-white mb-1">
+              화면 아래·위 메뉴만 보면 됩니다{' '}
+              <span className="text-sm font-bold text-white/55 sm:text-base">(모바일 기준)</span>
+            </h3>
+            <p className="text-sm text-white/45 mb-5 leading-relaxed">
+              핵심은 하단 8칸입니다. 상단의 빅스사용법·매치업목록은 같은 길을 더 크게 열어 둔 안내입니다.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {HOW_IT_WORKS_MENUS.map((item) => (
+                <div
+                  key={item.name}
+                  className="flex items-start gap-3 rounded-2xl border border-white/[0.08] bg-black/25 px-3.5 py-3"
+                >
+                  <span className="text-lg leading-none mt-0.5" aria-hidden>{item.emoji}</span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-black text-white">{item.name}</p>
+                    <p className="mt-0.5 text-[10px] font-bold text-lime-300/80">{item.where}</p>
+                    <p className="mt-0.5 text-xs text-white/50 leading-relaxed">{item.use}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="mt-5 text-base font-bold leading-relaxed text-center text-white/80 sm:text-lg">
+              검색은 상단 돋보기, 내 정보는 마이에서 볼 수 있어요.
+            </p>
           </div>
         </div>
       </section>

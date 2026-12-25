@@ -4,6 +4,7 @@ import {
   Edit2, Trophy, Target, Swords,
   CheckCircle2, XCircle, Clock, ChevronRight,
   ChevronLeft, Plus, Flame, Users, ArrowRight, Zap, Gift, CalendarCheck,
+  Mail,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../store/authStore'
@@ -45,6 +46,7 @@ import { FoundingMemberBadge } from '../components/profile/FoundingMemberBadge'
 import { fandomTierHasGoldProfileGlow, fandomTierHasSilverProfileGlow } from '../lib/fandomTiers'
 import { isRankingBadgeActive, getRankingBadgeDays, getRankingBadgeRemainingDays } from '../lib/rankingBadge'
 import { TendencyReportMyPageCard } from '../components/tendency/TendencyReportMyPageCard'
+import { fetchHighlightsEmailPref, saveHighlightsEmailPref } from '../lib/highlightsDigest'
 
 /** 전체 포인트 랭킹 순위 — TOP10은 랭킹 축하 모달과 동일 Gold·Silver·Bronze·TOP 10, 그 외 N위 */
 function overallRankGradeLabel(rank) {
@@ -120,6 +122,9 @@ export function MyPage() {
   const [attendanceChecked, setAttendanceChecked] = useState(false)
   const [attendanceConsecutive, setAttendanceConsecutive] = useState(0)
   const [attendanceLoading, setAttendanceLoading] = useState(false)
+  const [digestEmailOn, setDigestEmailOn] = useState(true)
+  const [digestEmailLoaded, setDigestEmailLoaded] = useState(false)
+  const [digestEmailSaving, setDigestEmailSaving] = useState(false)
   const [sortCreated,      setSortCreated]       = useState('latest')
   const [filterCreated,    setFilterCreated]     = useState('all')
   const [filterVoted,      setFilterVoted]       = useState('all')
@@ -192,6 +197,20 @@ export function MyPage() {
     }
   }
 
+  const handleToggleDigestEmail = async () => {
+    if (!user || digestEmailSaving) return
+    const next = !digestEmailOn
+    setDigestEmailSaving(true)
+    const { error } = await saveHighlightsEmailPref(user.id, next)
+    setDigestEmailSaving(false)
+    if (error) {
+      showToast('이메일 알림 설정을 저장하지 못했어요. SQL을 먼저 실행했는지 확인해 주세요.', 'error')
+      return
+    }
+    setDigestEmailOn(next)
+    showToast(next ? '일정·혜택 이메일을 켜 두었어요' : '일정·혜택 이메일을 꺼 두었어요', 'success')
+  }
+
   const fetchData = async () => {
     setLoading(true)
     try {
@@ -215,6 +234,15 @@ export function MyPage() {
     if (!user) return
     void fetchData()
     void fetchAttendanceStatus()
+    let cancelled = false
+    fetchHighlightsEmailPref(user.id).then((pref) => {
+      if (cancelled) return
+      setDigestEmailOn(pref.emailEnabled)
+      setDigestEmailLoaded(pref.loaded)
+    })
+    return () => {
+      cancelled = true
+    }
   }, [user])
 
   /** 생성(A) + 도전자 참여(B) — 「내가 만든 매치업」 탭 목록 */
@@ -726,6 +754,41 @@ export function MyPage() {
               출석 체크하고 +{ATTENDANCE_POINTS}P 받기
             </button>
           )}
+        </div>
+      </div>
+
+      {/* ══ 일정·혜택 이메일 알림 ══ */}
+      <div className={`${SECTION_CARD} p-5 mb-6`}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-500 shadow-[0_2px_8px_-2px_rgba(168,85,247,0.45)] shrink-0">
+                <Mail size={13} className="text-white" strokeWidth={2.5} />
+              </span>
+              <h3 className="text-sm font-black bg-gradient-to-r from-violet-600 via-fuchsia-600 to-cyan-600 bg-clip-text text-transparent">
+                일정·혜택 알림
+              </h3>
+            </div>
+            <p className="mt-2 text-[13px] leading-relaxed text-gray-600">
+              앱 스토어 푸시 대신, 가입 이메일로 매일 아침 출석·마감 임박·포인트 혜택을 보내요. 종 알림에서도 바로가기로 확인할 수 있어요.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={digestEmailOn}
+            disabled={digestEmailSaving}
+            onClick={handleToggleDigestEmail}
+            className={`relative mt-1 h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${
+              digestEmailOn ? 'bg-gradient-to-r from-fuchsia-500 to-cyan-500' : 'bg-gray-200'
+            }`}
+          >
+            <span
+              className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+                digestEmailOn ? 'left-5' : 'left-0.5'
+              }`}
+            />
+          </button>
         </div>
       </div>
 

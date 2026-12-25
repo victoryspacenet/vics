@@ -14,6 +14,8 @@ import { safeMediaUrl } from '../../lib/sanitize'
 import { isFeedBannerHighlightActive } from '../../lib/bannerHighlightBoost'
 import { isMatchupCreatorVipTierGlow, VIP_MATCHUP_SURFACE_CLASS } from '../../lib/matchupCreatorVipGlow'
 import { MatchupFeedParticipants } from '../matchup/MatchupFeedParticipants'
+import { CloseRaceBadge } from '../matchup/CloseRaceBadge'
+import { getCloseRaceBadge } from '../../lib/closeRaceBadge'
 import { matchupSideBadge } from '../../lib/matchupContentSide'
 import { resolveMatchupSideType, readMatchupSideText } from '../../lib/matchupSideDisplay'
 
@@ -37,7 +39,7 @@ function MatchupSidePreview({ side, matchup: m, eagerMedia = false }) {
       : 'from-violet-950/90 via-fuchsia-900/80 to-indigo-950/85'
     return (
       <div className={`flex h-full min-h-[4rem] w-full items-center justify-center bg-gradient-to-br ${textGrad} p-3`}>
-        <p className="line-clamp-4 text-center text-[10px] font-bold leading-relaxed text-white/90 drop-shadow-sm">
+        <p className="line-clamp-4 text-center text-[12px] sm:text-[10px] font-bold leading-relaxed text-white/95 drop-shadow-sm">
           {text || '—'}
         </p>
       </div>
@@ -134,7 +136,7 @@ const VARIANT_CARD = {
     'border-emerald-300/65 ring-1 ring-teal-200/45 shadow-[0_6px_28px_-6px_rgba(20,184,166,0.22)] bg-gradient-to-br from-white via-emerald-50/55 to-cyan-100/42 hover:border-emerald-400/65 hover:shadow-[0_8px_32px_-6px_rgba(20,184,166,0.36)] hover:via-emerald-50/70 hover:-translate-y-0.5',
 }
 
-export function MainMatchupCard({ matchup: m, variant, rank, eagerMedia = false, compactMedia = true }) {
+export function MainMatchupCard({ matchup: m, variant, rank, eagerMedia = false, compactMedia = true, badgeSize = 'md' }) {
   const { showToast } = useUIStore()
   const [viewerMedia, setViewerMedia] = useState(null)
   const isDemo = isFeedDemoMatchupId(m.id)
@@ -144,6 +146,9 @@ export function MainMatchupCard({ matchup: m, variant, rank, eagerMedia = false,
   const bannerGlow = isFeedBannerHighlightActive(m)
   const vipFrame =
     !bannerGlow && isMatchupCreatorVipTierGlow(creator, m._creatorRankInfo)
+  const closeRaceBadge = getCloseRaceBadge(m)
+  const showHotTags = variant === 'hot' && m.tags?.length > 0
+  const showBadgeRow = Boolean(closeRaceBadge || showHotTags)
 
   const detailTo = `/matchup/${m.id}`
 
@@ -207,13 +212,13 @@ export function MainMatchupCard({ matchup: m, variant, rank, eagerMedia = false,
                   부스트
                 </span>
               )}
-              <h3 className="min-w-0 flex-1 text-sm font-bold line-clamp-1 text-[#22282E] group-hover:underline">{m.title}</h3>
+              <h3 className="min-w-0 flex-1 text-[15px] font-black leading-snug line-clamp-2 text-[#22282E] group-hover:underline sm:text-sm sm:font-bold sm:line-clamp-1">{m.title}</h3>
             </div>
           </div>
         </Link>
 
         <MatchupFeedParticipants
-          className={compactMedia ? 'mb-2 lg:mb-3' : 'mb-3'}
+          className={showBadgeRow ? 'mb-1.5' : compactMedia ? 'mb-2 lg:mb-3' : 'mb-3'}
           leftProfile={creator}
           rightProfile={m.right_profiles}
           leftRankInfo={m._creatorRankInfo}
@@ -222,9 +227,10 @@ export function MainMatchupCard({ matchup: m, variant, rank, eagerMedia = false,
           size="main"
         />
 
-        {variant === 'hot' && m.tags?.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mb-2">
-            {m.tags.slice(0, 4).map((tag) => (
+        {showBadgeRow && (
+          <div className="mb-2 flex flex-wrap items-center gap-1.5">
+            <CloseRaceBadge matchup={m} size={badgeSize} />
+            {showHotTags && m.tags.slice(0, 4).map((tag) => (
               <span key={tag} className="text-[10px] font-bold text-violet-600">
                 #{tag.replace(/\s/g, '_')}
               </span>

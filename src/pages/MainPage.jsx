@@ -144,7 +144,7 @@ export function MainPage() {
               <Zap size={18} className="text-white" strokeWidth={2.5} />
             </span>
             <div>
-              <h2 className="text-base font-black leading-none bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 bg-clip-text text-transparent tracking-tight">
+              <h2 className="text-[17px] font-black leading-tight bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 bg-clip-text text-transparent tracking-tight sm:text-base sm:leading-none">
                 NEW 매치업
               </h2>
               <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-500/80">JUST ARRIVED</p>
@@ -190,7 +190,7 @@ export function MainPage() {
               <Flame size={18} className="text-white" strokeWidth={2.5} />
             </span>
             <div>
-              <h2 className="text-base font-black leading-none bg-gradient-to-r from-amber-600 via-orange-500 to-rose-500 bg-clip-text text-transparent tracking-tight">
+              <h2 className="text-[17px] font-black leading-tight bg-gradient-to-r from-amber-600 via-orange-500 to-rose-500 bg-clip-text text-transparent tracking-tight sm:text-base sm:leading-none">
                 베스트 매치업
               </h2>
               <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-amber-500/80">TOP RANKED</p>
@@ -236,7 +236,7 @@ export function MainPage() {
               <Sparkles size={18} className="text-white" strokeWidth={2.5} />
             </span>
             <div>
-              <h2 className="text-base font-black leading-none bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent tracking-tight">
+              <h2 className="text-[17px] font-black leading-tight bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent tracking-tight sm:text-base sm:leading-none">
                 추천 매치업
               </h2>
               <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-fuchsia-500/80">EDITOR&apos;S PICK</p>

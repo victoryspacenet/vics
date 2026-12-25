@@ -7,6 +7,7 @@ const { deliverSystemPush } = require('../lib/systemPushCore.cjs')
 const { withIpRateLimit } = require('../lib/rateLimitMiddleware.cjs')
 const { withDistributedRateLimit } = require('../lib/rateLimitDistributed.cjs')
 const fcm = require('../lib/fcmCore.cjs')
+const { notifyRaceAfterVote } = require('../lib/matchupRaceAlert.cjs')
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || ''
 const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || ''
@@ -200,6 +201,22 @@ const voteHandler = async (event, context) => {
 
   const clientIp = getClientIp(event) || 'unknown'
 
+  let raceBefore = null
+  const raceClient = getServiceClient()
+  if (raceClient) {
+    const { data: beforeRow } = await raceClient
+      .from('matchups')
+      .select('left_votes, right_votes')
+      .eq('id', matchup_id)
+      .maybeSingle()
+    if (beforeRow) {
+      raceBefore = {
+        left: Number(beforeRow.left_votes) || 0,
+        right: Number(beforeRow.right_votes) || 0,
+      }
+    }
+  }
+
   const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     global: { headers: { Authorization: `Bearer ${token}` } },
   })
@@ -239,6 +256,17 @@ const voteHandler = async (event, context) => {
   }
 
   scheduleBackground(runFcmAfterVote(matchup_id, result.userId), context)
+  if (raceBefore && raceClient) {
+    scheduleBackground(
+      notifyRaceAfterVote(raceClient, {
+        matchupId: matchup_id,
+        voterUserId: result.userId,
+        beforeLeft: raceBefore.left,
+        beforeRight: raceBefore.right,
+      }).catch((e) => console.warn('[vote] race alert:', e?.message || e)),
+      context,
+    )
+  }
 
   return json(200, { ok: true })
 }

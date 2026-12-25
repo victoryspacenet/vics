@@ -1,9 +1,44 @@
 import { Link } from 'react-router-dom'
+import { ChevronRight } from 'lucide-react'
 import { Logo } from '../ui/Logo'
-import { useAuthStore } from '../../store/authStore'
 import { useCanAccessAdmin } from '../../lib/adminAuth'
 import { LAYOUT_CONTENT_MAX_WIDTH_CLASS } from '../../lib/layoutShellClasses'
 import { cn } from '../../lib/utils'
+
+const FOOTER_LINK_CLASS =
+  'inline-flex items-center gap-0.5 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[13px] font-bold text-white no-underline shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-all hover:border-emerald-300/70 hover:bg-white/18 hover:text-white hover:shadow-[0_0_0_2px_rgba(52,211,153,0.28)] active:scale-[0.98] sm:px-3 sm:py-1.5 sm:text-sm lg:text-[15px]'
+
+function FooterLink({ to, href, children }) {
+  const inner = (
+    <>
+      <span>{children}</span>
+      <ChevronRight className="h-3 w-3 shrink-0 opacity-80 sm:h-3.5 sm:w-3.5" strokeWidth={2.6} aria-hidden />
+    </>
+  )
+  if (href) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK_CLASS}>
+        {inner}
+      </a>
+    )
+  }
+  return (
+    <Link to={to} className={FOOTER_LINK_CLASS}>
+      {inner}
+    </Link>
+  )
+}
+
+function FooterRow({ title, children }) {
+  return (
+    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-2">
+      <span className="shrink-0 text-[10px] font-black uppercase tracking-[0.18em] text-emerald-300/90 sm:text-[11px] lg:text-xs">
+        {title}
+      </span>
+      <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">{children}</div>
+    </div>
+  )
+}
 
 const SITEMAP = {
   SERVICE: [
@@ -50,83 +85,45 @@ export function Footer() {
           </p>
         </div>
 
-        {/* ② 사이트맵 + INFORMATION (행 간격 동일: gap-3) */}
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-white text-xs font-black uppercase tracking-widest shrink-0">SERVICE</span>
-            <span className="text-[#999999]/50">|</span>
-            {SITEMAP.SERVICE.map((item, i) => (
-              <span key={item.label} className="inline-flex items-center gap-x-3">
-                <Link to={item.to} className="text-sm hover:text-white transition-colors break-words">
-                  {item.label}
-                </Link>
-                {i < SITEMAP.SERVICE.length - 1 && <span className="text-[#999999]/50">|</span>}
-              </span>
+        {/* ② 사이트맵 — 칩 버튼으로 클릭 가능함을 분명히 */}
+        <div className="flex flex-col gap-3 sm:gap-3.5">
+          <FooterRow title="SERVICE">
+            {SITEMAP.SERVICE.map((item) => (
+              <FooterLink key={item.label} to={item.to}>
+                {item.label}
+              </FooterLink>
             ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-white text-xs font-black uppercase tracking-widest shrink-0">COMMUNITY</span>
-            <span className="text-[#999999]/50">|</span>
-            {SITEMAP.COMMUNITY.map((item, i) => (
-              <span key={item.label} className="inline-flex items-center gap-x-3">
-                <Link to={item.to} className="text-sm hover:text-white transition-colors break-words">
-                  {item.label}
-                </Link>
-                {i < SITEMAP.COMMUNITY.length - 1 && <span className="text-[#999999]/50">|</span>}
-              </span>
+          </FooterRow>
+          <FooterRow title="COMMUNITY">
+            {SITEMAP.COMMUNITY.map((item) => (
+              <FooterLink key={item.label} to={item.to}>
+                {item.label}
+              </FooterLink>
             ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-white text-xs font-black uppercase tracking-widest shrink-0">SUPPORT</span>
-            <span className="text-[#999999]/50">|</span>
-            {supportLinks.map((item, i) => (
-              <span key={item.label} className="inline-flex items-center gap-x-3">
-                <Link to={item.to} className="text-sm hover:text-white transition-colors break-words">
-                  {item.label}
-                </Link>
-                {i < supportLinks.length - 1 && <span className="text-[#999999]/50">|</span>}
-              </span>
+          </FooterRow>
+          <FooterRow title="SUPPORT">
+            {supportLinks.map((item) => (
+              <FooterLink key={item.label} to={item.to}>
+                {item.label}
+              </FooterLink>
             ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-white text-xs font-black uppercase tracking-widest shrink-0">WITH US</span>
-            <span className="text-[#999999]/50">|</span>
-            {SOCIAL.map((item, i) => (
-              <span key={item.label} className="inline-flex items-center gap-x-3">
-                <a
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm hover:text-white transition-colors"
-                >
-                  {item.icon} {item.label}
-                </a>
-                {i < SOCIAL.length - 1 && <span className="text-[#999999]/50">|</span>}
-              </span>
+          </FooterRow>
+          <FooterRow title="WITH US">
+            {SOCIAL.map((item) => (
+              <FooterLink key={item.label} href={item.href}>
+                {item.icon} {item.label}
+              </FooterLink>
             ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-white text-xs font-black uppercase tracking-widest shrink-0">INFORMATION</span>
-            <span className="text-[#999999]/50">|</span>
-            <Link to="/privacy" className="text-sm hover:text-white transition-colors break-words">
-              개인정보처리방침
-            </Link>
-            <span className="text-[#999999]/50">|</span>
-            <Link to="/terms" className="text-sm hover:text-white transition-colors break-words">
-              이용약관
-            </Link>
-            <span className="text-[#999999]/50">|</span>
-            <Link
-              to="/events?from=partner"
-              className="text-sm hover:text-white transition-colors break-words"
-            >
-              광고/제휴문의
-            </Link>
-          </div>
+          </FooterRow>
+          <FooterRow title="INFORMATION">
+            <FooterLink to="/privacy">개인정보처리방침</FooterLink>
+            <FooterLink to="/terms">이용약관</FooterLink>
+            <FooterLink to="/events?from=partner">광고/제휴문의</FooterLink>
+          </FooterRow>
         </div>
 
         {/* ③ 사업자·저작권 */}
-        <div className="mt-3 space-y-2 text-xs break-words">
+        <div className="mt-6 space-y-2 text-xs break-words sm:mt-8 sm:text-sm">
           <p className="text-[#999999]/60">
             Copyright © 2026 VictorySpace Inc. All Rights Reserved.
           </p>

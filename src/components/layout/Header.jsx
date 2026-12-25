@@ -203,7 +203,7 @@ export function Header() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="카테고리&매치업 검색..."
+                placeholder="카테고리·닉네임·매치업 검색..."
                 className={cn(
                   'w-40 sm:w-52 px-3 py-1.5 text-sm rounded-2xl outline-none transition-all border-2',
                   shellLd

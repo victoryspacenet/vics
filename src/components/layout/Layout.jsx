@@ -95,7 +95,7 @@ export function Layout({ children }) {
       <Header />
       <main
         className={cn(
-          'mx-auto w-full min-w-0 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pb-6',
+          'mx-auto w-full min-w-0 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pb-6 max-sm:px-5',
           LAYOUT_CONTENT_MAX_WIDTH_CLASS,
         )}
       >
@@ -377,7 +377,7 @@ function BottomNav({ legendDiamondShell = false }) {
           >
             <Plus className="h-[26px] w-[26px] text-white drop-shadow-sm sm:h-6 sm:w-6" strokeWidth={2.5} />
           </div>
-          <span className={cn('pb-0.5 text-[9px] font-black sm:text-[9px]', navAcc.create.label)}>만들기</span>
+          <span className={cn('pb-0.5 text-[11px] font-black sm:text-[9px]', navAcc.create.label)}>만들기</span>
         </button>
 
         <NavItem
@@ -408,7 +408,7 @@ function BottomNav({ legendDiamondShell = false }) {
           </div>
           <span
             className={cn(
-              'text-[8px] sm:text-[9px] font-bold',
+              'text-[11px] sm:text-[9px] font-bold',
               bellOn ? navAcc.bell.label : navAcc.bell.labelInactive
             )}
           >
@@ -433,7 +433,7 @@ function BottomNav({ legendDiamondShell = false }) {
               </div>
               <span
                 className={cn(
-                  'text-[8px] sm:text-[9px] font-bold',
+                  'text-[11px] sm:text-[9px] font-bold',
                   isActive('/mypage') ? navAcc.my.label : navAcc.my.labelInactive
                 )}
               >
@@ -450,7 +450,7 @@ function BottomNav({ legendDiamondShell = false }) {
               >
                 <User size={20} className={navAcc.my.iconInactive} />
               </div>
-              <span className={cn('text-[9px] font-bold', navAcc.my.labelInactive)}>마이</span>
+              <span className={cn('text-[11px] font-bold sm:text-[9px]', navAcc.my.labelInactive)}>마이</span>
             </>
           )}
         </button>
@@ -488,7 +488,7 @@ function NavItem({ to, icon: Icon, label, active, accent }) {
       </div>
       <span
         className={cn(
-          'text-[9px] font-bold transition-colors sm:text-[9px]',
+          'text-[11px] font-bold transition-colors sm:text-[9px]',
           active ? accent.label : accent.labelInactive
         )}
       >

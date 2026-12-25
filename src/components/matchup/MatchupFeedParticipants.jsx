@@ -30,8 +30,8 @@ function MatchupFeedParticipantChip({
         className={cn(
           'min-w-0 truncate font-medium hover:underline',
           isFeed
-            ? 'text-xs text-gray-500'
-            : 'text-xs font-semibold text-gray-600',
+            ? 'text-[13px] text-gray-600 sm:text-xs sm:text-gray-500'
+            : 'text-[13px] font-semibold text-gray-700 sm:text-xs sm:text-gray-600',
           fandomTierHasDiamondListNicknameAura(profile?.fandom_tier) &&
             'vics-fandom-diamond-nickname-aura text-slate-800',
         )}

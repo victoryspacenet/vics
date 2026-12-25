@@ -2,14 +2,21 @@ import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Heart, Link2, Check, Send, Swords, Hash,
-         Clock, Users, X, ChevronRight, Zap, Image, Video, Type, AlertCircle, CheckCircle, CornerDownRight, ThumbsUp, Pencil, Trash2, Info, ChevronDown, Flag } from 'lucide-react'
+         Clock, Users, X, ChevronRight, Zap, Image, Video, Type, AlertCircle, AlertTriangle, CheckCircle, CornerDownRight, ThumbsUp, Pencil, Trash2, Info, ChevronDown, Flag } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import {
   MATCHUP_COMMENT_SELECT,
   MATCHUP_COMMENTS_INITIAL_LIMIT,
   MATCHUP_COMMENTS_MORE_LIMIT,
+  attachCommentVoteSides,
+  fetchAllMatchupCommentsForPins,
   fetchMatchupCommentsWindow,
 } from '../lib/matchupComments'
+import {
+  fetchCommentLikeState,
+  pickFactionTopLikedComment,
+  toggleCommentLike,
+} from '../lib/commentLikes'
 import { voteViaApi } from '../lib/voteApi'
 import { playUxSound } from '../lib/uxSounds'
 import { isMatchupVotingFinalized } from '../lib/matchupResultPoints'
@@ -57,6 +64,8 @@ import { isMatchupCreatorVipTierGlow, VIP_MATCHUP_SURFACE_CLASS } from '../lib/m
 import { isFeedBannerHighlightActive } from '../lib/bannerHighlightBoost'
 import { Modal } from '../components/ui/Modal'
 import { submitMatchupReportAndRunModeration } from '../lib/matchupReports'
+import { adminDeleteComment } from '../lib/adminDeleteComment'
+import { useCanAccessAdmin } from '../lib/adminAuth'
 import { MatchupMediaViewer } from '../components/matchup/MatchupMediaViewer'
 import { canOpenMatchupMediaView } from '../lib/matchupMediaView'
 import { canLoadMatchupFromDb, isFeedDemoMatchupId } from '../lib/matchupIds'
@@ -284,6 +293,19 @@ function generateAIInsight(stats, winPct) {
   return `${oppSideVotes}표 vs ${userSideVotes}표. 팽팽하게 싸워볼 여지가 있어요 💪`
 }
 
+const COMMENT_PLACEHOLDER_DEFAULT = '댓글을 입력하세요...'
+const COMMENT_PLACEHOLDER_WIN = '이기는 마음을 한 줄로 남겨주세요!'
+const COMMENT_PLACEHOLDER_LOSE = '지금 역전할 한 마디가 필요합니다 🔥'
+const COMMENT_PLACEHOLDER_DRAW = '팽팽한 지금, 한 줄을 남겨주세요!'
+
+/** 투표한 쪽의 현재 우세·열세·동점에 맞춘 댓글 입력 안내 */
+function getPostVoteCommentPlaceholder(matchup, votedSide, leftPct, rightPct) {
+  if (!matchup || (votedSide !== 'left' && votedSide !== 'right')) return COMMENT_PLACEHOLDER_DEFAULT
+  const stats = getVoteResultStats(matchup, votedSide, leftPct, rightPct)
+  if (stats.isDraw) return COMMENT_PLACEHOLDER_DRAW
+  return stats.userWins ? COMMENT_PLACEHOLDER_WIN : COMMENT_PLACEHOLDER_LOSE
+}
+
 function getVoteResultHeadline(stats, winLabel) {
   const { isDraw, userWins, isFirstVote, isEarlyVote, totalVotes } = stats
 
@@ -388,6 +410,7 @@ export function MatchupDetailPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { user, profile: myProfile, fetchProfile } = useAuthStore()
+  const canModerateComments = useCanAccessAdmin()
   const { showToast, openLoginModal, openChallengeDrawer, openCreateDrawerForEdit, openCreateDrawer } = useUIStore()
 
   const [lnbOpen, setLnbOpen] = useState(false)
@@ -431,13 +454,30 @@ export function MatchupDetailPage() {
   const [reportModal, setReportModal] = useState(null)
   const [reportReason, setReportReason] = useState('')
   const [submittingReport, setSubmittingReport] = useState(false)
+  const [commentDeleteTarget, setCommentDeleteTarget] = useState(null)
+  const [deletingComment, setDeletingComment] = useState(false)
   const lastCommentAtRef = useRef(0)
   const fetchMatchupRef = useRef(null)
   const commentTextareaRef = useRef(null)
+  const commentPinTieRef = useRef({})
+  const [commentLikeCounts, setCommentLikeCounts] = useState({})
+  const [likedCommentIds, setLikedCommentIds] = useState(() => new Set())
+  const [commentLikesReady, setCommentLikesReady] = useState(false)
+  const [pinCommentPool, setPinCommentPool] = useState([])
+  const [commentLikeBusyId, setCommentLikeBusyId] = useState(null)
 
   const timer = useCountdown(matchup?.expires_at)
   const userTier = getTier(myProfile || {})
   const commentTree = useMemo(() => nestComments(comments), [comments])
+  const pinnedLeftComment = useMemo(() => {
+    if (!commentLikesReady) return null
+    return pickFactionTopLikedComment(pinCommentPool, 'left', commentLikeCounts, commentPinTieRef)
+  }, [commentLikesReady, pinCommentPool, commentLikeCounts])
+  const pinnedRightComment = useMemo(() => {
+    if (!commentLikesReady) return null
+    return pickFactionTopLikedComment(pinCommentPool, 'right', commentLikeCounts, commentPinTieRef)
+  }, [commentLikesReady, pinCommentPool, commentLikeCounts])
+  const showPinnedFactionComments = Boolean(pinnedLeftComment || pinnedRightComment)
   const commentCountDisplay = commentsTotal ?? matchup?.comments_count ?? comments.length
 
   // 팬덤 티어는 fandom_points에서 역산 (profile.fandom_tier가 DB에 스테일 값으로 남을 수 있어 신뢰하지 않음)
@@ -703,6 +743,29 @@ export function MatchupDetailPage() {
     setLiked(!!data)
   }
 
+  const refreshCommentPins = useCallback(async () => {
+    if (!canLoadMatchupFromDb(id)) {
+      setPinCommentPool([])
+      setCommentLikeCounts({})
+      setLikedCommentIds(new Set())
+      setCommentLikesReady(false)
+      commentPinTieRef.current = {}
+      return
+    }
+    try {
+      const { rows, error } = await fetchAllMatchupCommentsForPins(id)
+      if (error) throw error
+      const likeState = await fetchCommentLikeState(rows.map((row) => row.id), user?.id)
+      setPinCommentPool(rows)
+      setCommentLikeCounts(likeState.counts)
+      setLikedCommentIds(likeState.likedIds)
+      setCommentLikesReady(likeState.ready)
+    } catch (e) {
+      console.warn('[MatchupDetailPage] refreshCommentPins:', e)
+      setCommentLikesReady(false)
+    }
+  }, [id, user?.id])
+
   const fetchCommentsReset = useCallback(async () => {
     if (!canLoadMatchupFromDb(id)) {
       setComments([])
@@ -711,6 +774,7 @@ export function MatchupDetailPage() {
       setCommentsHasOlder(false)
       commentsLoadedOffsetRef.current = 0
       setCommentsLoading(false)
+      void refreshCommentPins()
       return
     }
     setCommentsLoading(true)
@@ -734,6 +798,7 @@ export function MatchupDetailPage() {
         setCommentsHasOlder(fetched >= MATCHUP_COMMENTS_INITIAL_LIMIT)
       }
       commentsLoadedOffsetRef.current = fetched
+      void refreshCommentPins()
     } catch {
       showToast('댓글을 불러오지 못했어요', 'error')
       setComments([])
@@ -744,7 +809,7 @@ export function MatchupDetailPage() {
     } finally {
       setCommentsLoading(false)
     }
-  }, [id, showToast])
+  }, [id, showToast, refreshCommentPins])
 
   const loadOlderComments = useCallback(async () => {
     if (!id || commentsLoadingMore || !commentsHasOlder) return
@@ -820,6 +885,53 @@ export function MatchupDetailPage() {
     if (matchupLoadStatus !== 'ready' || !canLoadMatchupFromDb(id)) return
     void fetchCommentsReset()
   }, [id, matchupLoadStatus, fetchCommentsReset])
+
+  useEffect(() => {
+    const onLikesUpdated = () => { void refreshCommentPins() }
+    window.addEventListener('vics:comment-likes:updated', onLikesUpdated)
+    return () => window.removeEventListener('vics:comment-likes:updated', onLikesUpdated)
+  }, [refreshCommentPins])
+
+  const handleToggleCommentLike = async (commentId) => {
+    if (!user) {
+      openLoginModal()
+      return
+    }
+    if (!commentId || commentLikeBusyId) return
+    if (!commentLikesReady) {
+      showToast('댓글 좋아요를 아직 저장할 수 없어요', 'error')
+      return
+    }
+
+    const liked = likedCommentIds.has(commentId)
+    setCommentLikeBusyId(commentId)
+    setLikedCommentIds((prev) => {
+      const next = new Set(prev)
+      if (liked) next.delete(commentId)
+      else next.add(commentId)
+      return next
+    })
+    setCommentLikeCounts((prev) => ({
+      ...prev,
+      [commentId]: Math.max(0, (prev[commentId] || 0) + (liked ? -1 : 1)),
+    }))
+
+    const { error } = await toggleCommentLike({ commentId, userId: user.id, liked })
+    if (error) {
+      setLikedCommentIds((prev) => {
+        const next = new Set(prev)
+        if (liked) next.add(commentId)
+        else next.delete(commentId)
+        return next
+      })
+      setCommentLikeCounts((prev) => ({
+        ...prev,
+        [commentId]: Math.max(0, (prev[commentId] || 0) + (liked ? 1 : -1)),
+      }))
+      showToast('좋아요를 저장하지 못했어요', 'error')
+    }
+    setCommentLikeBusyId(null)
+  }
   const handleComment = async (e) => {
     e.preventDefault()
     if (!user) { openLoginModal(); return }
@@ -852,7 +964,8 @@ export function MatchupDetailPage() {
       }
       if (data) {
         lastCommentAtRef.current = now
-        setComments((p) => [...p, data])
+        const [withSide] = await attachCommentVoteSides(id, [data])
+        setComments((p) => [...p, withSide || data])
         setCommentText('')
         setCommentsTotal((t) => {
           const next = typeof t === 'number' ? t + 1 : t
@@ -860,6 +973,7 @@ export function MatchupDetailPage() {
           return next
         })
         setMatchup((p) => ({ ...p, comments_count: (p.comments_count || 0) + 1 }))
+        void refreshCommentPins()
       }
     } catch { showToast('댓글 작성에 실패했어요', 'error') }
     finally { setSubmittingComment(false) }
@@ -898,13 +1012,15 @@ export function MatchupDetailPage() {
       }
       if (data) {
         lastCommentAtRef.current = now
-        setComments((p) => [...p, data])
+        const [withSide] = await attachCommentVoteSides(id, [data])
+        setComments((p) => [...p, withSide || data])
         setCommentsTotal((t) => {
           const next = typeof t === 'number' ? t + 1 : t
           if (typeof next === 'number') commentsTotalRef.current = next
           return next
         })
         setMatchup((p) => ({ ...p, comments_count: (p.comments_count || 0) + 1 }))
+        void refreshCommentPins()
         showToast('답글이 등록됐어요', 'success')
         return true
       }
@@ -916,14 +1032,42 @@ export function MatchupDetailPage() {
     return false
   }
 
-  const handleDeleteComment = async (commentId) => {
-    const { error } = await supabase.from('comments').delete().eq('id', commentId)
-    if (error) {
-      showToast('삭제에 실패했어요', 'error')
-      return
+  const handleDeleteComment = (commentId, { asAdmin = false } = {}) => {
+    if (!commentId || deletingComment) return
+    setCommentDeleteTarget({ id: commentId, asAdmin: Boolean(asAdmin) })
+  }
+
+  const closeCommentDeleteModal = () => {
+    if (deletingComment) return
+    setCommentDeleteTarget(null)
+  }
+
+  const confirmDeleteComment = async () => {
+    if (!commentDeleteTarget?.id || deletingComment) return
+    const { id: commentId, asAdmin } = commentDeleteTarget
+    setDeletingComment(true)
+    try {
+      if (asAdmin) {
+        const result = await adminDeleteComment(commentId)
+        if (result.error) {
+          showToast(result.error, 'error')
+          return
+        }
+      } else {
+        const { error } = await supabase.from('comments').delete().eq('id', commentId)
+        if (error) {
+          showToast('삭제에 실패했어요', 'error')
+          return
+        }
+      }
+      setCommentDeleteTarget(null)
+      await fetchCommentsReset()
+      await fetchMatchup()
+      void refreshCommentPins()
+      showToast(asAdmin ? '가이드 위반 댓글을 삭제했어요' : '댓글을 삭제했어요', 'success')
+    } finally {
+      setDeletingComment(false)
     }
-    await fetchCommentsReset()
-    await fetchMatchup()
   }
   const handleVote = async (side, e) => {
     if (!user) return
@@ -943,6 +1087,9 @@ export function MatchupDetailPage() {
         }
         setUserVote(side)
         setVoteLocked(true)
+        setComments((prev) => prev.map((comment) => (
+          comment.user_id === user.id ? { ...comment, vote_side: side } : comment
+        )))
         setMatchup((p) => ({
           ...p,
           left_votes:  side === 'left'  ? (p.left_votes  || 0) + 1 : p.left_votes,
@@ -1336,6 +1483,12 @@ export function MatchupDetailPage() {
           leftPct={left}
           rightPct={right}
           userNickname={myProfile?.nickname}
+          commentText={commentText}
+          onCommentTextChange={setCommentText}
+          onSubmitComment={handleComment}
+          submittingComment={submittingComment}
+          composerFandomTier={myFandomTier}
+          onCommentTooLong={() => showToast('댓글은 500자까지 입력할 수 있어요', 'error')}
           onClose={() => setShowResultModal(false)}
           onNavigateNext={() => { setShowResultModal(false); navigate('/matchups') }}
         />
@@ -1837,7 +1990,13 @@ export function MatchupDetailPage() {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) handleComment(e)
                   }}
-                  placeholder={user ? '댓글을 입력하세요...' : '로그인 후 댓글을 작성할 수 있어요'}
+                  placeholder={
+                    !user
+                      ? '로그인 후 댓글을 작성할 수 있어요'
+                      : userVote && !isExpired
+                        ? getPostVoteCommentPlaceholder(matchup, userVote, left, right)
+                        : COMMENT_PLACEHOLDER_DEFAULT
+                  }
                   rows={3}
                   maxLength={500}
                   className="w-full bg-white/75 border border-violet-200/50 rounded-xl px-4 py-3 text-sm outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-400/25 focus:bg-white transition-all resize-none placeholder:text-violet-300/90"
@@ -1868,6 +2027,28 @@ export function MatchupDetailPage() {
           </div>
 
           <div className="px-5 py-5 space-y-5">
+            {showPinnedFactionComments && (
+              <div className={cn('grid gap-2', pinnedLeftComment && pinnedRightComment ? 'grid-cols-2' : 'grid-cols-1')}>
+                {pinnedLeftComment && (
+                  <PinnedFactionComment
+                    side="left"
+                    comment={pinnedLeftComment}
+                    likeCount={commentLikeCounts[pinnedLeftComment.id] || 0}
+                    liked={likedCommentIds.has(pinnedLeftComment.id)}
+                    onToggleLike={() => void handleToggleCommentLike(pinnedLeftComment.id)}
+                  />
+                )}
+                {pinnedRightComment && (
+                  <PinnedFactionComment
+                    side="right"
+                    comment={pinnedRightComment}
+                    likeCount={commentLikeCounts[pinnedRightComment.id] || 0}
+                    liked={likedCommentIds.has(pinnedRightComment.id)}
+                    onToggleLike={() => void handleToggleCommentLike(pinnedRightComment.id)}
+                  />
+                )}
+              </div>
+            )}
             {!commentsLoading && commentsHasOlder && (
               <div className="flex justify-center -mt-1 mb-1">
                 <button
@@ -1910,8 +2091,14 @@ export function MatchupDetailPage() {
                   composerFandomTier={myFandomTier}
                   openLoginModal={openLoginModal}
                   onDelete={handleDeleteComment}
+                  canModerateComments={canModerateComments}
                   onSubmitReply={handleReply}
                   submittingReplyFor={submittingReplyFor}
+                  leftLabel={leftLabel}
+                  rightLabel={rightLabel}
+                  likedCommentIds={likedCommentIds}
+                  commentLikeCounts={commentLikeCounts}
+                  onToggleLike={handleToggleCommentLike}
                 />
               ))
             )}
@@ -1962,6 +2149,44 @@ export function MatchupDetailPage() {
         </div>
       </Modal>
 
+      <Modal
+        isOpen={!!commentDeleteTarget}
+        onClose={closeCommentDeleteModal}
+        title="댓글을 삭제할까요?"
+        className="max-w-md"
+        headerClassName="border-rose-100 bg-gradient-to-r from-rose-50 to-orange-50"
+        titleClassName="text-rose-900 font-black"
+      >
+        <div className="space-y-4">
+          <div className="flex items-start gap-3 rounded-xl border border-rose-200/70 bg-rose-50/80 px-3.5 py-3">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-500" strokeWidth={2.25} />
+            <p className="text-sm font-medium leading-relaxed text-rose-900/85">
+              {commentDeleteTarget?.asAdmin
+                ? '커뮤니티 가이드에 맞지 않는 댓글을 삭제합니다. 답글이 있으면 함께 삭제되며, 되돌릴 수 없어요.'
+                : '이 댓글을 삭제하면 되돌릴 수 없어요. 실수가 아니라면 삭제를 눌러 주세요.'}
+            </p>
+          </div>
+          <div className="flex gap-3 pt-1">
+            <button
+              type="button"
+              disabled={deletingComment}
+              onClick={closeCommentDeleteModal}
+              className="flex-1 py-3 rounded-xl text-sm font-bold bg-violet-50 text-violet-800 hover:bg-violet-100 disabled:opacity-40"
+            >
+              취소
+            </button>
+            <button
+              type="button"
+              disabled={deletingComment}
+              onClick={() => void confirmDeleteComment()}
+              className="flex-1 py-3 rounded-xl text-sm font-black bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-40"
+            >
+              {deletingComment ? '삭제 중…' : '삭제'}
+            </button>
+          </div>
+        </div>
+      </Modal>
+
       {/* Master 티어 전용 투표 이펙트 */}
       <VoteFireworks
         trigger={fireworkTrigger}
@@ -1971,6 +2196,62 @@ export function MatchupDetailPage() {
       </div>
       </div>
     </MatchupsFeedLnbPageLayout>
+  )
+}
+
+function PinnedFactionComment({ side, comment, likeCount, liked, onToggleLike }) {
+  const isLeft = side === 'left'
+  return (
+    <div
+      className={cn(
+        'rounded-xl border px-2.5 py-2.5 min-w-0',
+        isLeft ? 'border-amber-200/80 bg-amber-50/70' : 'border-emerald-200/80 bg-emerald-50/70',
+      )}
+    >
+      <p className={cn('text-[10px] font-black mb-1.5', isLeft ? 'text-amber-700' : 'text-emerald-700')}>
+        {isLeft ? 'A 진영' : 'B 진영'} 좋아요 1위
+      </p>
+      <p className="text-[13px] sm:text-[11px] font-black text-[#22282E] truncate">
+        {comment.profiles?.nickname || '사용자'}
+      </p>
+      <p className="mt-1 text-[14px] sm:text-xs text-gray-800 sm:text-gray-700 leading-relaxed line-clamp-4 break-words">
+        {sanitizeText(comment.content)}
+      </p>
+      <button
+        type="button"
+        onClick={onToggleLike}
+        className={`mt-2 flex items-center gap-1 text-[11px] font-medium transition-colors ${
+          liked ? 'text-red-500' : 'text-gray-400 hover:text-red-400'
+        }`}
+      >
+        <Heart size={11} fill={liked ? 'currentColor' : 'none'} />
+        {likeCount > 0 ? likeCount : '좋아요'}
+      </button>
+    </div>
+  )
+}
+
+/** 댓글 작성자가 이 매치업에서 고른 진영. 투표하지 않았으면 표시하지 않는다. */
+function CommentVoteSideBadge({ side, leftLabel, rightLabel }) {
+  if (side !== 'left' && side !== 'right') return null
+  const isLeft = side === 'left'
+  const sideName = isLeft ? (leftLabel || 'A') : (rightLabel || 'B')
+  return (
+    <span
+      title={`${sideName} 진영에 투표`}
+      className={cn(
+        'inline-flex items-center gap-1 shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] font-black leading-none',
+        isLeft
+          ? 'border-amber-200 bg-amber-50 text-amber-800'
+          : 'border-emerald-200 bg-emerald-50 text-emerald-800',
+      )}
+    >
+      <span
+        className={cn('h-1.5 w-1.5 rounded-full', isLeft ? 'bg-amber-500' : 'bg-emerald-500')}
+        aria-hidden
+      />
+      {isLeft ? 'A' : 'B'} 진영
+    </span>
   )
 }
 
@@ -1986,13 +2267,19 @@ function CommentItem({
   composerFandomTier,
   openLoginModal,
   onDelete,
+  canModerateComments = false,
   onSubmitReply,
   submittingReplyFor,
+  leftLabel = 'A',
+  rightLabel = 'B',
+  likedCommentIds,
+  commentLikeCounts,
+  onToggleLike,
 }) {
   const { showToast } = useUIStore()
   const { children = [], ...comment } = node
-  const [localLike, setLocalLike] = useState(false)
-  const [likeCount, setLikeCount] = useState(0)
+  const localLike = Boolean(likedCommentIds?.has(comment.id))
+  const likeCount = commentLikeCounts?.[comment.id] || 0
   const [showReply, setShowReply] = useState(false)
   const [replyText, setReplyText] = useState('')
   const [repliesExpanded, setRepliesExpanded] = useState(false)
@@ -2039,23 +2326,28 @@ function CommentItem({
           >
             <div className="flex items-start justify-between gap-2 mb-1.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1 min-w-0">
+                <span className="inline-flex items-center gap-1 min-w-0 flex-wrap">
                   <UserProfileLink
                     userId={comment.profiles?.id}
-                    className="text-xs font-black text-[#22282E] hover:underline truncate"
+                    className="text-[13px] sm:text-xs font-black text-[#22282E] hover:underline truncate"
                   >
                     {comment.profiles?.nickname || '사용자'}
                   </UserProfileLink>
                   <FandomBronzeStarBadge tierId={comment.profiles?.fandom_tier} size={12} />
                   <FoundingMemberBadge profile={comment.profiles} size={11} />
                   <FeaturedBadgeSpan profile={comment.profiles} className="translate-y-px shrink-0" />
+                  <CommentVoteSideBadge
+                    side={comment.vote_side}
+                    leftLabel={leftLabel}
+                    rightLabel={rightLabel}
+                  />
                 </span>
               </div>
               <span className="text-[11px] text-gray-400 shrink-0 whitespace-nowrap">
                 {formatDate(comment.created_at)}
               </span>
             </div>
-            <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap break-words">
+            <p className="text-[15px] sm:text-sm text-gray-800 sm:text-gray-700 leading-relaxed whitespace-pre-wrap break-words">
               {sanitizeText(comment.content)}
             </p>
           </div>
@@ -2063,10 +2355,7 @@ function CommentItem({
           <div className="flex items-center gap-3 mt-1.5 pl-1 flex-wrap">
             <button
               type="button"
-              onClick={() => {
-                setLocalLike((v) => !v)
-                setLikeCount((c) => (localLike ? Math.max(0, c - 1) : c + 1))
-              }}
+              onClick={() => onToggleLike?.(comment.id)}
               className={`flex items-center gap-1 text-xs font-medium transition-colors ${
                 localLike ? 'text-red-500' : 'text-gray-400 hover:text-red-400'
               }`}
@@ -2094,6 +2383,17 @@ function CommentItem({
                 onClick={() => onDelete(comment.id)}
                 className="text-xs text-gray-300 hover:text-red-400 transition-colors ml-auto"
               >
+                삭제
+              </button>
+            )}
+            {!isOwn && canModerateComments && (
+              <button
+                type="button"
+                onClick={() => onDelete(comment.id, { asAdmin: true })}
+                title="커뮤니티 가이드 위반 댓글 삭제"
+                className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-rose-500 hover:text-rose-700 transition-colors"
+              >
+                <Trash2 size={11} strokeWidth={2.4} />
                 삭제
               </button>
             )}
@@ -2168,8 +2468,14 @@ function CommentItem({
               composerFandomTier={composerFandomTier}
               openLoginModal={openLoginModal}
               onDelete={onDelete}
+              canModerateComments={canModerateComments}
               onSubmitReply={onSubmitReply}
               submittingReplyFor={submittingReplyFor}
+              leftLabel={leftLabel}
+              rightLabel={rightLabel}
+              likedCommentIds={likedCommentIds}
+              commentLikeCounts={commentLikeCounts}
+              onToggleLike={onToggleLike}
             />
           ))}
         </div>
@@ -2517,7 +2823,21 @@ function ChallengerSlot({ user, isMyMatchup, onChallenge, onLogin }) {
 }
 
 // ── 투표 결과 모달 ───────────────────────────────────────────────
-function VoteResultModal({ matchup, votedSide, leftPct, rightPct, userNickname, onClose, onNavigateNext }) {
+function VoteResultModal({
+  matchup,
+  votedSide,
+  leftPct,
+  rightPct,
+  userNickname,
+  commentText,
+  onCommentTextChange,
+  onSubmitComment,
+  submittingComment,
+  composerFandomTier,
+  onCommentTooLong,
+  onClose,
+  onNavigateNext,
+}) {
   const navigate        = useNavigate()
   const { openCreateDrawer, showToast } = useUIStore()
   const [animated, setAnimated] = useState(false)
@@ -2526,6 +2846,7 @@ function VoteResultModal({ matchup, votedSide, leftPct, rightPct, userNickname, 
   const cardRef = useRef(null)
   const shareFileRef = useRef(null)
   const shareExportPromiseRef = useRef(null)
+  const commentTextareaRef = useRef(null)
 
   const leftLabel  = matchup.left_label  || 'A'
   const rightLabel = matchup.right_label || 'B'
@@ -2542,6 +2863,7 @@ function VoteResultModal({ matchup, votedSide, leftPct, rightPct, userNickname, 
   const aiInsight = isDraw
     ? `${voteStats.totalVotes}표로 50:50 무승부예요 🤝`
     : generateAIInsight(voteStats, winPct)
+  const commentPlaceholder = getPostVoteCommentPlaceholder(matchup, votedSide, leftPct, rightPct)
 
   // 인스타 스토리 해시태그
   const displayTags = normalizeMatchupTagsForDisplay(matchup.tags)
@@ -2789,6 +3111,40 @@ function VoteResultModal({ matchup, votedSide, leftPct, rightPct, userNickname, 
               <span>{aiInsight}</span>
             </div>
           </div>
+
+          {/* ── 투표 직후 댓글 ── */}
+          <form onSubmit={onSubmitComment} className="px-5 pt-3 pb-1 space-y-2">
+            <textarea
+              ref={commentTextareaRef}
+              value={commentText}
+              onChange={(e) => onCommentTextChange(e.target.value)}
+              placeholder={commentPlaceholder}
+              rows={2}
+              maxLength={500}
+              className="w-full bg-white/90 border border-violet-200/60 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-400/20 resize-none placeholder:text-violet-400/90"
+            />
+            <FandomGoldExclusiveEmojiBar
+              tierId={composerFandomTier}
+              textareaRef={commentTextareaRef}
+              value={commentText}
+              onChange={onCommentTextChange}
+              maxLength={500}
+              onTooLong={onCommentTooLong}
+            />
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] text-violet-300/90">{commentText.length} / 500</span>
+              <button
+                type="submit"
+                disabled={!commentText.trim() || submittingComment}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {submittingComment
+                  ? <span className="w-3 h-3 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                  : <Send size={11} />}
+                댓글 남기기
+              </button>
+            </div>
+          </form>
 
           {/* ── 버튼 영역 ── */}
           <div className="px-5 pt-4 pb-6 space-y-2.5">

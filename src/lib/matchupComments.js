@@ -66,11 +66,77 @@ async function fetchCommentRows(matchupId, offset, limit, withTotal) {
   if (error) throw error
 
   const rowsAsc = [...(data || [])].reverse()
+  const withSides = await attachCommentVoteSides(matchupId, rowsAsc)
   return {
-    rowsAsc,
+    rowsAsc: withSides,
     totalCount: withTotal ? (typeof count === 'number' ? count : 0) : undefined,
     fetched: rowsAsc.length,
   }
+}
+
+/**
+ * 이 매치업에서 댓글 작성자가 투표한 쪽(left/right)을 붙인다.
+ * 투표하지 않은 작성자는 vote_side 가 null.
+ * @param {string} matchupId
+ * @param {object[]} rows
+ */
+export async function attachCommentVoteSides(matchupId, rows) {
+  const list = Array.isArray(rows) ? rows : []
+  if (!matchupId || list.length === 0) return list
+
+  const userIds = [...new Set(list.map((row) => row?.user_id).filter(Boolean))]
+  if (userIds.length === 0) {
+    return list.map((row) => ({ ...row, vote_side: row?.vote_side ?? null }))
+  }
+
+  const { data, error } = await supabase
+    .from('votes')
+    .select('user_id, side')
+    .eq('matchup_id', matchupId)
+    .in('user_id', userIds)
+
+  if (error) {
+    console.warn('[matchupComments] attachCommentVoteSides:', error)
+    return list.map((row) => ({ ...row, vote_side: row?.vote_side ?? null }))
+  }
+
+  const sideByUser = new Map()
+  for (const vote of data || []) {
+    if (vote?.user_id && (vote.side === 'left' || vote.side === 'right')) {
+      sideByUser.set(vote.user_id, vote.side)
+    }
+  }
+
+  return list.map((row) => ({
+    ...row,
+    vote_side: sideByUser.get(row.user_id) || null,
+  }))
+}
+
+/** 진영별 고정 댓글을 고르려면 화면에 아직 안 불러온 댓글까지 필요하다. */
+export async function fetchAllMatchupCommentsForPins(matchupId) {
+  if (!matchupId) return { rows: [], error: null }
+
+  const run = (select) => supabase
+    .from('comments')
+    .select(select)
+    .eq('matchup_id', matchupId)
+    .order('created_at', { ascending: true })
+    .order('id', { ascending: true })
+
+  let { data, error } = await run(MATCHUP_COMMENT_SELECT)
+  if (error && shouldRetryCommentsWithFallback(error)) {
+    const retry = await run(MATCHUP_COMMENT_SELECT_FALLBACK)
+    data = retry.data
+    error = retry.error
+  }
+  if (error) {
+    console.warn('[matchupComments] fetchAllMatchupCommentsForPins:', error)
+    return { rows: [], error }
+  }
+
+  const rows = await attachCommentVoteSides(matchupId, data || [])
+  return { rows, error: null }
 }
 
 export async function fetchMatchupCommentsWindow({ matchupId, offset, limit, withTotal = false }) {

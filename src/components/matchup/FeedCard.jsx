@@ -18,6 +18,7 @@ import { MatchupMediaOpenButton, MatchupMediaViewer } from './MatchupMediaViewer
 import { matchupSideToMedia } from '../../lib/matchupMediaView'
 import { useMatchupEngagement } from './MatchupEngagementContext'
 import { MatchupFeedParticipants } from './MatchupFeedParticipants'
+import { CloseRaceBadge } from './CloseRaceBadge'
 import { resolveMatchupSideType, readMatchupSideText } from '../../lib/matchupSideDisplay'
 
 // variant별 스타일 맵
@@ -267,9 +268,10 @@ export function FeedCard({
               GOAT
             </span>
           )}
+          <CloseRaceBadge matchup={matchup} size="lg" />
           <Link
             to={`/matchup/${matchup.id}`}
-            className="text-sm lg:text-base font-black text-[#22282E] line-clamp-2 hover:underline flex-1 min-w-0 leading-snug"
+            className="text-[15px] lg:text-base font-black text-[#22282E] line-clamp-2 hover:underline flex-1 min-w-0 leading-snug"
           >
             {matchup.title}
           </Link>
@@ -500,7 +502,7 @@ function ThumbnailCell({
               ? 'bg-gradient-to-br from-amber-950/90 via-orange-900/80 to-rose-950/85'
               : 'bg-gradient-to-br from-violet-950/90 via-fuchsia-900/80 to-indigo-950/85',
           )}>
-            <p className="line-clamp-4 whitespace-pre-wrap text-center text-xs font-bold leading-relaxed text-white/90 drop-shadow-sm">{displayText || '—'}</p>
+            <p className="line-clamp-4 whitespace-pre-wrap text-center text-[13px] sm:text-xs font-bold leading-relaxed text-white/95 drop-shadow-sm">{displayText || '—'}</p>
           </div>
         )}
 
