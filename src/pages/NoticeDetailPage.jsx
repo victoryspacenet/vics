@@ -42,12 +42,36 @@ function sortNoticesForNav(a, b) {
   return db.localeCompare(da)
 }
 
+/** 박빙 공지 '매치업 결과 보기' — Tailwind가 이 문자열을 보도록 여기에 둔다. */
+const HOTTEST_NOTICE_RESULT_CTA_CLASS =
+  'hottest-notice-cta mt-1 inline-flex w-full max-w-sm items-center justify-center rounded-full border border-white/35 bg-gradient-to-r from-fuchsia-600 via-pink-500 to-rose-500 px-5 py-3 text-[15px] font-black text-white no-underline shadow-[0_8px_22px_-6px_rgba(236,72,153,0.55)] ring-2 ring-fuchsia-200/90 hover:brightness-110 active:scale-[0.98]'
+
+function isHottestResultCtaLink(anchor) {
+  const text = String(anchor?.textContent || '').replace(/\s+/g, ' ').trim()
+  if (anchor?.classList?.contains('hottest-notice-cta')) return true
+  return text.includes('매치업 결과 보기')
+}
+
+function styleHottestResultCtaLinks(root) {
+  if (!root) return
+  for (const anchor of root.querySelectorAll('a')) {
+    if (!isHottestResultCtaLink(anchor)) continue
+    anchor.className = HOTTEST_NOTICE_RESULT_CTA_CLASS
+    const wrap = anchor.parentElement
+    if (wrap && wrap.tagName === 'P') {
+      wrap.style.marginTop = '1rem'
+      wrap.style.textAlign = 'center'
+    }
+  }
+}
+
 /** 본문 HTML의 Supabase 스토리지 이미지를 서명 URL 등으로 바꿔 비공개 버킷에서도 보이게 합니다. */
 function NoticeArticleHtml({ html, className }) {
   const ref = useRef(null)
   useEffect(() => {
     const el = ref.current
     if (!el) return
+    styleHottestResultCtaLinks(el)
     void refreshMatchupMediaImagesInHtmlRoot(el)
   }, [html])
   return <div ref={ref} className={className} dangerouslySetInnerHTML={{ __html: html }} />

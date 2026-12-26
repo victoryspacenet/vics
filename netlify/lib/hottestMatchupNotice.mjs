@@ -99,9 +99,10 @@ export function scoreHottestMatchup(matchup) {
   }
 }
 
-export function pickHottestMatchup(matchups, now = new Date()) {
+export function pickHottestMatchup(matchups, now = new Date(), excludeIds = []) {
+  const skip = new Set((excludeIds || []).filter(Boolean))
   const ranked = (matchups || [])
-    .filter((m) => isHottestNoticeEligible(m, now))
+    .filter((m) => m?.id && !skip.has(m.id) && isHottestNoticeEligible(m, now))
     .map((m) => ({ matchup: m, ...scoreHottestMatchup(m) }))
     .sort((a, b) => {
       if (a.gapPct !== b.gapPct) return a.gapPct - b.gapPct
@@ -180,7 +181,7 @@ export function buildHottestNoticeCopy({ matchup, shown, quote, hour }) {
   const content = [
     `<p><strong>${escapeHtml(headline)}</strong></p>`,
     `<p>${escapeHtml(quoteLine)}</p>`,
-    `<p><a href="/matchup/${encodeURIComponent(matchup.id)}">매치업 결과 보기</a></p>`,
+    `<p style="margin-top:1rem;text-align:center"><a class="hottest-notice-cta" href="/matchup/${encodeURIComponent(matchup.id)}">매치업 결과 보기</a></p>`,
   ].join('')
 
   const summary = clipTitle(`${headline}${quoteBit}`.replace(/\s+/g, ' ').trim())
@@ -227,6 +228,19 @@ async function fetchQuoteForMatchup(svc, matchupId) {
   return pickTopLikedComment(rows, likeCounts)
 }
 
+async function loadPostedMatchupIds(svc) {
+  const { data, error } = await svc
+    .from('hottest_matchup_notice_runs')
+    .select('matchup_id')
+    .eq('skipped', 'posted')
+    .not('matchup_id', 'is', null)
+  if (error) {
+    if (isMissingTable(error)) return []
+    throw error
+  }
+  return [...new Set((data || []).map((row) => row.matchup_id).filter(Boolean))]
+}
+
 async function unpinPreviousHottestNotices(svc, keepNoticeId) {
   let q = svc
     .from('notices')
@@ -267,7 +281,8 @@ export async function publishHottestMatchupNotice(svc, now = new Date()) {
     .limit(MATCHUP_POOL_LIMIT)
   if (matchupErr) throw matchupErr
 
-  const picked = pickHottestMatchup(rows, now)
+  const postedIds = await loadPostedMatchupIds(svc)
+  const picked = pickHottestMatchup(rows, now, postedIds)
   if (!picked) {
     const { error: skipErr } = await svc.from('hottest_matchup_notice_runs').upsert({
       slot_key: slot.slotKey,

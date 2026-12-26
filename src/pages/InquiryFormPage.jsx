@@ -18,6 +18,7 @@ import {
   validatePipelineJpegOutput,
 } from '../lib/uploadMediaValidation'
 import { LAYOUT_CONTENT_MAX_WIDTH_CLASS } from '../lib/layoutShellClasses'
+import { MemberOnlyPanel } from '../components/inquiry/MemberOnlyPanel'
 
 /** MZ 파스텔 — 문의 내역·상세와 동일 계열 */
 const PAGE_BG =
@@ -40,8 +41,13 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024 // 5MB
 
 export function InquiryFormPage() {
   const navigate = useNavigate()
-  const { user, profile } = useAuthStore()
+  const { user, loading: authLoading } = useAuthStore()
   const { showToast, openLoginModal } = useUIStore()
+
+  useEffect(() => {
+    if (authLoading) return
+    if (!user) openLoginModal()
+  }, [authLoading, user, openLoginModal])
   const fileInputRef = useRef(null)
 
   const location = useLocation()
@@ -190,6 +196,11 @@ export function InquiryFormPage() {
   }
 
   const handleConfirmSend = async () => {
+    if (!user?.id) {
+      setConfirmOpen(false)
+      openLoginModal()
+      return
+    }
     setConfirmOpen(false)
     setSubmitting(true)
     try {
@@ -204,35 +215,35 @@ export function InquiryFormPage() {
       })
 
       // Supabase inquiries 테이블에 저장 (자동 응대 트리거 포함)
+      const { data: dbInquiry, error: dbError } = await supabase
+        .from('inquiries')
+        .insert({
+          receipt_id: receiptId,
+          user_id: user.id,
+          category,
+          category_label: selectedCategory?.label || category,
+          title: title.trim(),
+          content: content.trim(),
+          status: 'pending',
+          image_urls: imageUrls.length > 0 ? imageUrls : null,
+        })
+        .select('id')
+        .single()
+      if (dbError) {
+        const bannedMsg = parseBannedWordError(dbError)
+        if (bannedMsg) {
+          showToast(bannedMsg, 'error')
+          return
+        }
+        showToast(dbError.message || '문의 전송에 실패했어요.', 'error')
+        return
+      }
       let inquiryId = null
-      if (user) {
-        const { data: dbInquiry, error: dbError } = await supabase
-          .from('inquiries')
-          .insert({
-            receipt_id: receiptId,
-            user_id: user.id,
-            category,
-            category_label: selectedCategory?.label || category,
-            title: title.trim(),
-            content: content.trim(),
-            status: 'pending',
-            image_urls: imageUrls.length > 0 ? imageUrls : null,
-          })
-          .select('id')
-          .single()
-        if (dbError) {
-          const bannedMsg = parseBannedWordError(dbError)
-          if (bannedMsg) {
-            showToast(bannedMsg, 'error')
-            return
-          }
-        }
-        if (!dbError && dbInquiry) {
-          inquiryId = dbInquiry.id
-          void ensureInquiryAutoReplyAfterInsert(dbInquiry.id, category).catch((e) =>
-            console.warn('[Inquiry] auto-reply 보강:', e?.message || e),
-          )
-        }
+      if (dbInquiry) {
+        inquiryId = dbInquiry.id
+        void ensureInquiryAutoReplyAfterInsert(dbInquiry.id, category).catch((e) =>
+          console.warn('[Inquiry] auto-reply 보강:', e?.message || e),
+        )
       }
 
       navigate('/inquiry/complete', {
@@ -254,6 +265,30 @@ export function InquiryFormPage() {
 
   const handleCancelConfirm = () => {
     setConfirmOpen(false)
+  }
+
+  if (!authLoading && !user) {
+    return (
+      <div className={cn('min-h-screen', PAGE_BG)}>
+        <div className={cn(LAYOUT_CONTENT_MAX_WIDTH_CLASS, 'mx-auto')}>
+          <div className={cn('sticky top-0 z-20 px-4 py-3 flex items-center gap-3', HEADER_GLASS)}>
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="p-2 -ml-2 rounded-xl hover:bg-pink-100/60 transition-colors"
+              aria-label="뒤로"
+            >
+              <ArrowLeft size={20} className="text-fuchsia-900" />
+            </button>
+            <h1 className="text-lg font-black text-fuchsia-950 flex-1 tracking-tight">1:1 문의</h1>
+          </div>
+          <MemberOnlyPanel
+            title="회원만 1:1 문의할 수 있어요"
+            onLogin={openLoginModal}
+          />
+        </div>
+      </div>
+    )
   }
 
   return (

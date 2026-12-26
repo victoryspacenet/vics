@@ -17,6 +17,7 @@ import {
   validatePipelineJpegOutput,
 } from '../lib/uploadMediaValidation'
 import { LAYOUT_CONTENT_MAX_WIDTH_CLASS } from '../lib/layoutShellClasses'
+import { MemberOnlyPanel } from '../components/inquiry/MemberOnlyPanel'
 import { runWhenIdle } from '../lib/runDeferred'
 import { resolveSiteUrl } from '../lib/siteApiBase'
 import {
@@ -112,6 +113,11 @@ export function AppealFormPage() {
       cancelled = true
     }
   }, [user?.id, sanctionWarningParam, authLoading])
+
+  useEffect(() => {
+    if (authLoading) return
+    if (!user) openLoginModal()
+  }, [authLoading, user, openLoginModal])
 
   const sanctionUi = useMemo(
     () =>
@@ -237,6 +243,11 @@ export function AppealFormPage() {
   }
 
   const handleSubmitConfirm = async () => {
+    if (!user?.id) {
+      setConfirmOpen(false)
+      openLoginModal()
+      return
+    }
     setConfirmOpen(false)
     setSubmitting(true)
     try {
@@ -338,6 +349,32 @@ export function AppealFormPage() {
     sanctionParamInvalid ||
     !sanctionUi.canSubmit ||
     !sanctionCtx?.warning?.id
+
+  if (!authLoading && !user) {
+    return (
+      <div className={cn('min-h-screen w-full min-w-0', PAGE_BG)}>
+        <div className={cn(LAYOUT_CONTENT_MAX_WIDTH_CLASS, 'mx-auto')}>
+          <div className={cn('sticky top-0 z-20 flex items-center gap-3 px-4 py-3', HEADER_GLASS)}>
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="-ml-1 flex shrink-0 items-center justify-center rounded-2xl border border-pink-100/80 bg-white/90 px-2.5 py-2 text-fuchsia-950 shadow-sm"
+              aria-label="뒤로"
+            >
+              <ArrowLeft size={20} strokeWidth={2.25} />
+            </button>
+            <h1 className="min-w-0 flex-1 bg-gradient-to-r from-fuchsia-700 via-violet-600 to-cyan-600 bg-clip-text text-lg font-black tracking-tight text-transparent">
+              제재 결과 이의 신청
+            </h1>
+          </div>
+          <MemberOnlyPanel
+            title="회원만 이의 신청할 수 있어요"
+            onLogin={openLoginModal}
+          />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className={cn('min-h-screen w-full min-w-0', PAGE_BG)}>
