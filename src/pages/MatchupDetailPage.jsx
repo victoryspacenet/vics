@@ -74,7 +74,7 @@ import { storedCategoryValuesForFilter } from '../lib/matchupCategoryAliases'
 import {
   VALID_MATCHUPS_FEED_FILTERS,
   readInitialMatchupsFeedCategory,
-  readInitialMatchupsFeedFilter,
+  matchupsFeedFilterForDetail,
   buildMatchupsListUrl,
   useMatchupsFeedCategories,
   MatchupsFeedLnbPageLayout,
@@ -416,9 +416,10 @@ export function MatchupDetailPage() {
   const [lnbOpen, setLnbOpen] = useState(false)
   const feedCategories = useMatchupsFeedCategories()
   const filterParam = searchParams.get('filter')
-  const filter = VALID_MATCHUPS_FEED_FILTERS.includes(filterParam) ? filterParam : readInitialMatchupsFeedFilter()
+  const urlFilter = VALID_MATCHUPS_FEED_FILTERS.includes(filterParam) ? filterParam : null
 
   const [matchup, setMatchup] = useState(null)
+  const filter = matchupsFeedFilterForDetail(matchup, urlFilter)
   /** loading | ready | not_found — matchup null이어도 로딩 스켈레톤과 구분 */
   const [matchupLoadStatus, setMatchupLoadStatus] = useState('loading')
   const [authorProfile, setAuthorProfile] = useState(null)

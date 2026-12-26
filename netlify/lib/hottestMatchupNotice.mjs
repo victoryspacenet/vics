@@ -181,7 +181,7 @@ export function buildHottestNoticeCopy({ matchup, shown, quote, hour }) {
   const content = [
     `<p><strong>${escapeHtml(headline)}</strong></p>`,
     `<p>${escapeHtml(quoteLine)}</p>`,
-    `<p style="margin-top:1rem;text-align:center"><a class="hottest-notice-cta" href="/matchup/${encodeURIComponent(matchup.id)}">매치업 결과 보기</a></p>`,
+    `<p style="margin-top:1rem;text-align:center"><a class="hottest-notice-cta" href="/matchup/${encodeURIComponent(matchup.id)}?filter=completed">매치업 결과 보기</a></p>`,
   ].join('')
 
   const summary = clipTitle(`${headline}${quoteBit}`.replace(/\s+/g, ' ').trim())

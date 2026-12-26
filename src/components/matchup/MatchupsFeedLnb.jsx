@@ -59,6 +59,20 @@ export function readInitialMatchupsFeedFilter() {
   return 'active'
 }
 
+/** 상세 사이드바: 이 매치업의 투표 단계에 맞는 필터. 내 매치업만 URL을 따른다. */
+export function matchupsFeedFilterForDetail(matchup, urlFilter) {
+  if (urlFilter === 'mine') return 'mine'
+  if (!matchup) {
+    return VALID_MATCHUPS_FEED_FILTERS.includes(urlFilter) ? urlFilter : readInitialMatchupsFeedFilter()
+  }
+  const expiredAt = matchup.expires_at ? new Date(matchup.expires_at).getTime() : NaN
+  const votingDone =
+    Boolean(matchup.challenger_forfeit_at) ||
+    (Number.isFinite(expiredAt) && expiredAt <= Date.now())
+  if (matchup.right_type != null && votingDone) return 'completed'
+  return 'active'
+}
+
 export function buildMatchupsListUrl({ filter = 'active', category = 'all', tag = null } = {}) {
   const params = new URLSearchParams()
   params.set('filter', filter || 'active')

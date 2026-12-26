@@ -57,6 +57,10 @@ function styleHottestResultCtaLinks(root) {
   for (const anchor of root.querySelectorAll('a')) {
     if (!isHottestResultCtaLink(anchor)) continue
     anchor.className = HOTTEST_NOTICE_RESULT_CTA_CLASS
+    const rawHref = anchor.getAttribute('href') || ''
+    if (rawHref.startsWith('/matchup/') && !/[?&]filter=/.test(rawHref)) {
+      anchor.setAttribute('href', `${rawHref}${rawHref.includes('?') ? '&' : '?'}filter=completed`)
+    }
     const wrap = anchor.parentElement
     if (wrap && wrap.tagName === 'P') {
       wrap.style.marginTop = '1rem'
